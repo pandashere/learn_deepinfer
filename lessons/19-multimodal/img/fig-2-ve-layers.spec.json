@@ -1,0 +1,209 @@
+{
+  "type": "arch",
+  "title": "processor / schema / VE 的分层边界",
+  "subtitle": "同一份 multi_modal_data 在三个进程里被逐层收窄：段 → 张量 → embedding",
+  "width": 1240,
+  "rows": [
+    {
+      "label": "engine process (CPU)",
+      "height": 58,
+      "nodes": [
+        {
+          "id": "ov",
+          "label": "overwrite_prompt",
+          "kind": "green",
+          "sub": "1 → 1+N 哨兵"
+        },
+        {
+          "id": "seg",
+          "label": "SegmentInput",
+          "kind": "accent",
+          "sub": "text | image 有序"
+        }
+      ]
+    },
+    {
+      "label": "MM worker process (CPU)",
+      "height": 58,
+      "nodes": [
+        {
+          "id": "mapper",
+          "label": "multi_modal_mapper",
+          "kind": "yellow",
+          "sub": "cache-hit 预切分"
+        },
+        {
+          "id": "proc",
+          "label": "ImageProcessorAnyRes",
+          "sub": "layout / resize"
+        },
+        {
+          "id": "raw",
+          "label": "raw RGB + crop",
+          "sub": "int64 前缀和"
+        },
+        {
+          "id": "mtype",
+          "label": "mm_token_type",
+          "kind": "purple",
+          "sub": "start/row/newline/end"
+        }
+      ]
+    },
+    {
+      "label": "model worker (CPU)",
+      "height": 58,
+      "nodes": [
+        {
+          "id": "prep",
+          "label": "prepare_vl",
+          "kind": "accent",
+          "sub": "chunk 切片"
+        },
+        {
+          "id": "im",
+          "label": "InputMetadataV4VL",
+          "kind": "purple",
+          "sub": "prefill only"
+        }
+      ]
+    },
+    {
+      "label": "GPU forward",
+      "height": 58,
+      "nodes": [
+        {
+          "id": "pad",
+          "label": "rgb_pad_to_patches",
+          "sub": "pad + normalize"
+        },
+        {
+          "id": "vit",
+          "label": "ViT 32×1024",
+          "kind": "blue",
+          "sub": "图内全注意力"
+        },
+        {
+          "id": "down",
+          "label": "downsample",
+          "kind": "blue",
+          "sub": "ratio×ratio 合并"
+        },
+        {
+          "id": "align",
+          "label": "aligner + replace",
+          "kind": "accent",
+          "sub": "写回 token 行"
+        }
+      ]
+    },
+    {
+      "label": "limits",
+      "height": 58,
+      "nodes": [
+        {
+          "id": "maxtok",
+          "label": "max_n_token",
+          "kind": "ghost",
+          "sub": "单图上限"
+        },
+        {
+          "id": "buf",
+          "label": "buffer 512",
+          "kind": "ghost",
+          "sub": "worker 背压"
+        },
+        {
+          "id": "to",
+          "label": "worker timeout",
+          "kind": "ghost",
+          "sub": "挂死则 abort"
+        },
+        {
+          "id": "noenc",
+          "label": "无 encoder 预算",
+          "kind": "ghost",
+          "sub": "同进程同 forward"
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "from": "ov",
+      "to": "seg",
+      "label": "expand",
+      "color": "accent"
+    },
+    {
+      "from": "seg",
+      "to": "mapper",
+      "label": "add()",
+      "color": "yellow"
+    },
+    {
+      "from": "mapper",
+      "to": "proc",
+      "color": "yellow"
+    },
+    {
+      "from": "proc",
+      "to": "raw",
+      "label": "resize",
+      "color": "blue"
+    },
+    {
+      "from": "proc",
+      "to": "mtype",
+      "color": "purple"
+    },
+    {
+      "from": "raw",
+      "to": "prep",
+      "label": "batch",
+      "color": "blue"
+    },
+    {
+      "from": "prep",
+      "to": "im",
+      "label": "拼字段",
+      "color": "accent"
+    },
+    {
+      "from": "prep",
+      "to": "pad",
+      "label": "batch 张量",
+      "color": "blue"
+    },
+    {
+      "from": "pad",
+      "to": "vit",
+      "label": "patches",
+      "color": "blue"
+    },
+    {
+      "from": "vit",
+      "to": "down",
+      "color": "blue"
+    },
+    {
+      "from": "down",
+      "to": "align",
+      "color": "blue"
+    },
+    {
+      "from": "mtype",
+      "to": "align",
+      "label": "类型定位",
+      "color": "purple",
+      "dashed": true
+    },
+    {
+      "from": "align",
+      "to": "im",
+      "label": "写回",
+      "color": "green",
+      "dashed": true
+    }
+  ]
+}

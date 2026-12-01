@@ -1,0 +1,89 @@
+{
+  "type": "flow",
+  "title": "异步一步：调度 → 执行 → 结果晚到 → 延迟释放",
+  "subtitle": "第 N 步的结果在第 N+1 步的 post_process 里才被消费，所以第 N 步的资源必须攒到那时",
+  "width": 1160,
+  "stepHeight": 62,
+  "actors": [
+    {
+      "id": "engine",
+      "label": "LLMEngine",
+      "kind": "green"
+    },
+    {
+      "id": "sched",
+      "label": "Scheduler (C++)",
+      "sub": "schedule()"
+    },
+    {
+      "id": "worker",
+      "label": "Worker",
+      "sub": "fwd → post → sample"
+    },
+    {
+      "id": "gpu",
+      "label": "GPU",
+      "kind": "accent"
+    },
+    {
+      "id": "pool",
+      "label": "DeferredRelease",
+      "kind": "blue",
+      "sub": "collect / release"
+    }
+  ],
+  "steps": [
+    {
+      "from": "engine",
+      "to": "sched",
+      "label": "schedule()",
+      "note": "clone_states/zero_states 是借用引用，必须在本轮消费"
+    },
+    {
+      "from": "sched",
+      "to": "engine",
+      "label": "SchedulerOutputs + metadata",
+      "note": "seq_metadata 从池里取，归还要等结果读完"
+    },
+    {
+      "from": "engine",
+      "to": "worker",
+      "label": "execute_model_step(N)",
+      "note": "driver_kwargs 只给 driver；CP 组另外广播"
+    },
+    {
+      "from": "worker",
+      "to": "gpu",
+      "label": "launch forward N（不等）",
+      "color": "accent"
+    },
+    {
+      "from": "gpu",
+      "to": "worker",
+      "label": "N-1 的 sample_end_evt 就绪",
+      "color": "blue",
+      "note": "post_process 只在这里同步一次"
+    },
+    {
+      "from": "worker",
+      "to": "engine",
+      "label": "post_process(N-1)",
+      "color": "green",
+      "note": "返回 N-1 的 RequestOutput"
+    },
+    {
+      "from": "engine",
+      "to": "pool",
+      "label": "collect：现在不能放",
+      "color": "dim",
+      "note": "调用方还要读，clone 的块还在被 GPU 拷"
+    },
+    {
+      "from": "engine",
+      "to": "pool",
+      "label": "下轮 pre_sampler_sync → release",
+      "color": "dim",
+      "note": "与 GPU 计算 overlap，不等闲"
+    }
+  ]
+}

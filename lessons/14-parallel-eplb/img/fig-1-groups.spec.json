@@ -1,0 +1,38 @@
+{
+  "type": "arch",
+  "title": "8 卡上的通信组：DP ×2、CP ×4、EP ×4、ENP ×2",
+  "subtitle": "每行括号内是该组的成员 rank；最后一行按 DP/CP/EP/ENP 顺序给出集合通信落点",
+  "width": 1180,
+  "rows": [
+    {"label": "world", "nodes": [
+      {"id": "world", "label": "world = 8 ranks", "sub": "global rank 0..7", "kind": "blue", "bold": true}
+    ]},
+    {"label": "dp ×2", "nodes": [
+      {"id": "dp0", "label": "DP0", "sub": "{0, 4}"},
+      {"id": "dp1", "label": "DP1", "sub": "{1, 5}"},
+      {"id": "dp2", "label": "DP2", "sub": "{2, 6}"},
+      {"id": "dp3", "label": "DP3", "sub": "{3, 7}"}
+    ]},
+    {"label": "cp ×4", "nodes": [
+      {"id": "cp0", "label": "CP0", "sub": "{0, 1, 2, 3}", "kind": "green"},
+      {"id": "cp1", "label": "CP1", "sub": "{4, 5, 6, 7}", "kind": "green"}
+    ]},
+    {"label": "ep ×4", "nodes": [
+      {"id": "ep0", "label": "EP0", "sub": "{0, 1, 2, 3}", "kind": "yellow"},
+      {"id": "ep1", "label": "EP1", "sub": "{4, 5, 6, 7}", "kind": "yellow"}
+    ]},
+    {"label": "enp ×2", "nodes": [
+      {"id": "enp0", "label": "ENP0", "sub": "{0, 1}"},
+      {"id": "enp1", "label": "ENP1", "sub": "{2, 3}"},
+      {"id": "enp2", "label": "ENP2", "sub": "{4, 5}"},
+      {"id": "enp3", "label": "ENP3", "sub": "{6, 7}"}
+    ]},
+    {"label": "comm", "nodes": [
+      {"id": "dp_comm", "label": "all_reduce(MAX)", "sub": "DP：unfinished", "kind": "blue"},
+      {"id": "cp_comm", "label": "all_gather", "sub": "CP：KV / hidden", "kind": "green"},
+      {"id": "ep_comm", "label": "dispatch / combine", "sub": "EP：token 路由", "kind": "yellow"},
+      {"id": "enp_comm", "label": "all_gather_into_tensor", "sub": "ENP：n-gram 表"}
+    ]}
+  ],
+  "links": []
+}

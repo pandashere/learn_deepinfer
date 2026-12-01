@@ -1,0 +1,28 @@
+{
+  "type": "flow",
+  "title": "一次 prefill forward 的数据流：从 input_ids 到可采样的 hidden",
+  "subtitle": "以一个 decoder layer 为例；L 层循环、最后一次 hc_head + output_norm + CP 还原",
+  "width": 1180,
+  "stepHeight": 62,
+  "actors": [
+    {"id": "meta", "label": "InputMetadata", "kind": "blue", "sub": "行布局 / slot"},
+    {"id": "emb", "label": "embed_tokens"},
+    {"id": "layer", "label": "DecoderLayer", "kind": "green"},
+    {"id": "attn", "label": "V4Attention", "kind": "accent", "sub": "MLA + SWA"},
+    {"id": "moe", "label": "DeepseekMoE", "kind": "yellow", "sub": "EP dispatch"},
+    {"id": "tail", "label": "hc_head / norm", "kind": "purple"},
+    {"id": "sampler", "label": "Sampler", "kind": "blue", "sub": "算 logits"}
+  ],
+  "steps": [
+    {"from": "meta", "to": "emb", "label": "input_ids / ngram ids", "note": "CP>1：gather(input_ids, mirror_cp_index) 只取本 rank 的行，padding 行置 -1"},
+    {"from": "emb", "to": "layer", "label": "hidden [T, H]", "note": "Engram 的 embed_hook 在进入层循环前按哈希取好"},
+    {"from": "layer", "to": "attn", "label": "(fp8, sf) + bf16", "note": "attn_norm = 上一层 post + 本层 pre mix + RMSNorm"},
+    {"from": "attn", "to": "attn", "label": "写 KV cache", "note": ""},
+    {"from": "attn", "to": "layer", "label": "context [T, o_groups·o_dim]", "color": "green"},
+    {"from": "layer", "to": "moe", "label": "ffn_norm 后的 bf16", "note": "gate 用 bf16 hidden 出 topk；routed 用 fp8 激活"},
+    {"from": "moe", "to": "moe", "label": "EP all-to-all", "color": "yellow", "note": ""},
+    {"from": "moe", "to": "layer", "label": "MoE 输出（加 shared）", "color": "green"},
+    {"from": "layer", "to": "tail", "label": "最后一层 residual", "color": "purple", "note": "hc_post → HCHead → output_norm"},
+    {"from": "tail", "to": "sampler", "label": "CP all_gather → 还原", "color": "blue", "dashed": true}
+  ]
+}

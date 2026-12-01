@@ -1,0 +1,37 @@
+{
+  "type": "tree",
+  "title": "examples/_launch.py：每个节点起自己那几个 DP rank",
+  "subtitle": "dp_size=8、WORLD_SIZE=2 → 每节点 4 个 dp 进程（spawn），主进程用 selectors 守 sentinel",
+  "width": 1180,
+  "rowHeight": 92,
+  "root": {
+    "label": "launch_dp(dp_size=8)",
+    "sub": "RANK=0..1 · WORLD_SIZE=2",
+    "kind": "accent",
+    "children": [
+      {
+        "label": "RANK=0 · node0",
+        "sub": "dp_rank 0–3",
+        "kind": "green",
+        "edge": "hit",
+        "children": [
+          {"label": "dp 0", "sub": "GPU 0"},
+          {"label": "dp 1", "sub": "GPU 1"},
+          {"label": "dp 2", "sub": "GPU 2"},
+          {"label": "dp 3", "sub": "GPU 3"}
+        ]
+      },
+      {
+        "label": "RANK=1 · node1",
+        "sub": "dp_rank 4–7",
+        "kind": "blue",
+        "children": [
+          {"label": "dp 4", "sub": "GPU 0"},
+          {"label": "dp 5", "sub": "GPU 1"},
+          {"label": "dp 6", "sub": "GPU 2"},
+          {"label": "dp 7", "sub": "GPU 3"}
+        ]
+      }
+    ]
+  }
+}

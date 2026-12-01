@@ -1,0 +1,57 @@
+{
+  "type": "tree",
+  "title": "本轮结束之后，一条序列可能落在哪些状态",
+  "subtitle": "条件标在边上；置位点分四处，见正文表（_check_stop / 准入 / _preempt / abort_sequence）",
+  "width": 1320,
+  "rowHeight": 104,
+  "root": {
+    "label": "本轮之后的序列状态",
+    "sub": "图里 6 个终点；FINISHED_VE_FAILED 见正文表",
+    "kind": "accent",
+    "children": [
+      {
+        "label": "FINISHED_STOPPED",
+        "sub": "stop",
+        "edge": "hit",
+        "edge_label": "eos"
+      },
+      {
+        "label": "FINISHED_LENGTH_CAPPED",
+        "sub": "length",
+        "edge": "hit",
+        "edge_label": "上限"
+      },
+      {
+        "label": "FINISHED_IGNORED",
+        "sub": "超长",
+        "edge": "miss",
+        "edge_label": "超限"
+      },
+      {
+        "label": "FINISHED_PREEMPTED",
+        "sub": "资源不足",
+        "edge": "miss",
+        "edge_label": "KV"
+      },
+      {
+        "label": "FINISHED_ABORTED",
+        "sub": "abort",
+        "edge": "miss",
+        "edge_label": "abort"
+      },
+      {
+        "label": "FINISHED_SO_FAILED",
+        "sub": "xgrammar 错误",
+        "edge": "miss",
+        "edge_label": "so=-1"
+      },
+      {
+        "label": "RUNNING",
+        "sub": "继续下一步",
+        "kind": "green",
+        "edge": "hit",
+        "edge_label": "未命中"
+      }
+    ]
+  }
+}

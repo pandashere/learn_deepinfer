@@ -1,0 +1,20 @@
+{
+  "type": "flow",
+  "title": "DSpark：变长草稿 + 置信度调度验证",
+  "subtitle": "先猜 k 个 token，再用置信度决定验证预算，接受多少回滚多少",
+  "width": 1080,
+  "actors": [
+    {"id": "sched", "label": "调度器", "kind": "green"},
+    {"id": "draft", "label": "草稿（MTP）"},
+    {"id": "verify", "label": "目标模型验证", "kind": "accent"},
+    {"id": "kv", "label": "KV / 序列状态"}
+  ],
+  "steps": [
+    {"from": "sched", "to": "draft", "label": "给 n 个草稿位"},
+    {"from": "draft", "to": "verify", "label": "k 个 draft token + 置信度"},
+    {"from": "verify", "to": "verify", "label": "按置信度定验证预算"},
+    {"from": "verify", "to": "kv", "label": "提交被接受的 m 个", "color": "green"},
+    {"from": "kv", "to": "sched", "label": "回滚 k-m 个槽位", "color": "accent", "dashed": true},
+    {"from": "sched", "to": "draft", "label": "下一步草稿长度", "color": "dim", "dashed": true}
+  ]
+}

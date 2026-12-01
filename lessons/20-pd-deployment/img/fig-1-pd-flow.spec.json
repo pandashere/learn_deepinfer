@@ -1,0 +1,24 @@
+{
+  "type": "flow",
+  "title": "PD 分工：prompt 引擎保存 KV，completion 引擎加载后接着 decode",
+  "subtitle": "实线箭头是仓库里真实存在的调用；灰底「KV 传输」是本仓库没有实现的那一段",
+  "width": 1440,
+  "stepHeight": 66,
+  "actors": [
+    {"id": "client", "label": "Entrypoint", "kind": "blue", "sub": "准入 + 路由"},
+    {"id": "pe", "label": "Prompt 引擎 (PE)", "kind": "green", "sub": "engine_type=PROMPT"},
+    {"id": "kv", "label": "KV 传输 / 编目", "kind": "ghost", "sub": "本仓库未包含"},
+    {"id": "ce", "label": "Completion 引擎 (CE)", "kind": "accent", "sub": "engine_type=COMPLETION"},
+    {"id": "out", "label": "Client / SSE", "kind": "default", "sub": "增量 token"}
+  ],
+  "steps": [
+    {"from": "client", "to": "pe", "label": "add_request", "note": "arrival_time 在 PE 侧落定；TTFT 从这一刻开始算"},
+    {"from": "pe", "to": "pe", "label": "schedule → prefill forward → sample", "note": "PE 只排 prefill：decode 步会被 step() 里的 assert 拦下"},
+    {"from": "pe", "to": "pe", "label": "pre_sampler_sync → pe_prepare_save_kvcache", "note": "sample 内核已下发、GPU 未同步：准备阶段不与采样抢设备"},
+    {"from": "pe", "to": "kv", "label": "pe_do_save_kvcache", "color": "accent", "note": "post_process 里调用，此时 sample_end_evt 已同步，KV 与首个 token 都可读"},
+    {"from": "kv", "to": "ce", "label": "KV blocks + state + 首个 token", "color": "green", "note": "空实现：仓库里没有搬运、没有目录、没有版本校验"},
+    {"from": "ce", "to": "ce", "label": "prompted → running 准入", "note": "_schedule_decode 的 admit 路径：已 prefill 的 seq 直接进 decode"},
+    {"from": "ce", "to": "ce", "label": "copy_decode_states → do_save_kvcache", "note": "每个 decode step 把 state 拷进 copy_state，供外部持久化（默认 copy_state=None，直接返回）"},
+    {"from": "ce", "to": "out", "label": "stream 增量 token", "color": "blue", "dashed": true, "note": "首个 token 已封口 TTFT，之后每一步的平均间隔才是 TPOT"}
+  ]
+}

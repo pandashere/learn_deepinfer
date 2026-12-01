@@ -1,0 +1,45 @@
+{
+  "type": "arch",
+  "title": "指标采集点：计数器链路一条，profile 与 benchmark 各自独立采集",
+  "subtitle": "日志里能看到的数字都来自这条链路；右下方两个蓝色出口不经过窗口，口径也不共享（见正文表）",
+  "width": 1340,
+  "rows": [
+    {
+      "label": "per-step producers",
+      "height": 58,
+      "nodes": [
+        {"id": "sch", "label": "C++ Scheduler", "kind": "green", "sub": "num_batched_tokens / seqlen_k"},
+        {"id": "samp", "label": "SamplerOutput", "kind": "purple", "sub": "gen / verified / accept"},
+        {"id": "bm", "label": "BlockManager", "kind": "default", "sub": "free blocks / states"},
+        {"id": "tim", "label": "cpu_timer / cuda_timer", "kind": "yellow", "sub": "record(label)"}
+      ]
+    },
+    {
+      "label": "aggregation",
+      "height": 60,
+      "nodes": [
+        {"id": "ss", "label": "StepStats", "kind": "accent", "sub": "一步的快照，14 个字段"},
+        {"id": "rec", "label": "_record → Window", "kind": "default", "sub": "滑动窗口，按步号裁剪"},
+        {"id": "agg", "label": "Aggregates", "kind": "green", "sub": "日志里每一项的来源"}
+      ]
+    },
+    {
+      "label": "sinks",
+      "height": 58,
+      "nodes": [
+        {"id": "log", "label": "logger [stats] 行", "kind": "default", "sub": "每 100 步（PROMPT 每 20）"},
+        {"id": "prof", "label": "profile_server", "kind": "blue", "sub": "torch profiler，独立采集"},
+        {"id": "bench", "label": "examples/benchmark.py", "kind": "blue", "sub": "自算稳态窗口"}
+      ]
+    }
+  ],
+  "links": [
+    {"from": "sch", "to": "ss", "label": "SchedulerOutputs"},
+    {"from": "samp", "to": "ss", "color": "purple", "label": "SamplerOutput"},
+    {"from": "ss", "to": "rec"},
+    {"from": "rec", "to": "agg", "color": "green"},
+    {"from": "bm", "to": "agg", "color": "dim", "dashed": true, "label": "使用率"},
+    {"from": "tim", "to": "agg", "color": "dim", "dashed": true, "label": "cur/mean/max"},
+    {"from": "agg", "to": "log"}
+  ]
+}

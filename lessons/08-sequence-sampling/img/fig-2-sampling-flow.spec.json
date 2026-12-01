@@ -1,0 +1,75 @@
+{
+  "type": "flow",
+  "title": "采样参数如何变成一个 token：掩码 → 变换 → 抽样 → 回到 Python",
+  "subtitle": "每一步都给出源码落点；圆点沿箭头移动表示该步的数据传递",
+  "width": 960,
+  "stepHeight": 60,
+  "actors": [
+    {
+      "id": "params",
+      "label": "SamplingParams",
+      "kind": "blue",
+      "sub": "Python 侧"
+    },
+    {
+      "id": "prep",
+      "label": "prepare_sampler_inputs",
+      "sub": "C++"
+    },
+    {
+      "id": "mask",
+      "label": "mask 与抑制",
+      "kind": "yellow",
+      "sub": "SO / EOS / 黑名单"
+    },
+    {
+      "id": "kernel",
+      "label": "fused_sample_tl",
+      "kind": "green",
+      "sub": "温度 + top-p/top-k"
+    },
+    {
+      "id": "out",
+      "label": "RequestOutput",
+      "kind": "accent",
+      "sub": "pool 指针"
+    }
+  ],
+  "steps": [
+    {
+      "from": "params",
+      "to": "prep",
+      "label": "采样标量 → 每行一个",
+      "note": "temperature/top_p/top_k/seq_seed 各展开成 [num_seqs]"
+    },
+    {
+      "from": "prep",
+      "to": "mask",
+      "label": "selected_token_indices",
+      "note": "C++ 只决定哪些行要采样，不碰 logits"
+    },
+    {
+      "from": "mask",
+      "to": "kernel",
+      "label": "logits（已掩码）",
+      "note": "SO bitmask + 黑名单 + 按行 EOS 抑制"
+    },
+    {
+      "from": "prep",
+      "to": "kernel",
+      "label": "温度/top-p/top-k",
+      "note": "与 seq_seed 同一次 pinned→device 拷贝"
+    },
+    {
+      "from": "kernel",
+      "to": "out",
+      "label": "token / logprobs",
+      "note": "sampler_epilogue 搬回 CPU；每 token 一个输出"
+    },
+    {
+      "from": "out",
+      "to": "out",
+      "label": "组装 RequestOutput"
+    }
+  ]
+}

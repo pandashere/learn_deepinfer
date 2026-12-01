@@ -1,0 +1,97 @@
+{
+  "type": "arch",
+  "title": "deepinfer/ 子包地图（括号内是 .py 文件数）",
+  "subtitle": "入口 → 引擎 → 执行；特性与支撑包挂在旁边",
+  "width": 1120,
+  "rows": [
+    {
+      "label": "entry",
+      "nodes": [
+        {
+          "id": "entry",
+          "label": "entrypoints (2)",
+          "kind": "accent",
+          "sub": "LLM"
+        }
+      ]
+    },
+    {
+      "label": "core",
+      "nodes": [
+        {
+          "id": "engine",
+          "label": "engine (6)",
+          "kind": "green",
+          "sub": "LLMEngine"
+        },
+        {
+          "id": "worker",
+          "label": "worker (11)",
+          "kind": "blue",
+          "sub": "Worker / ModelRunner"
+        },
+        {
+          "id": "executor",
+          "label": "model_executor (179)",
+          "kind": "purple",
+          "sub": "models / layers"
+        }
+      ]
+    },
+    {
+      "label": "features",
+      "nodes": [
+        {
+          "id": "so",
+          "label": "structure_output (5)"
+        },
+        {
+          "id": "ve",
+          "label": "ve (9)"
+        },
+        {
+          "id": "dist",
+          "label": "distributed (2)"
+        },
+        {
+          "id": "npu",
+          "label": "npu_ops (3)"
+        }
+      ]
+    },
+    {
+      "label": "support",
+      "nodes": [
+        {
+          "id": "hf",
+          "label": "hugging_face (8)"
+        },
+        {
+          "id": "top",
+          "label": "config / sequence / sampling_params",
+          "kind": "ghost"
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "from": "entry",
+      "to": "engine",
+      "label": "generate"
+    },
+    {
+      "from": "engine",
+      "to": "worker"
+    },
+    {
+      "from": "worker",
+      "to": "executor"
+    },
+    {
+      "from": "engine",
+      "to": "so",
+      "label": "约束"
+    }
+  ]
+}

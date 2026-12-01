@@ -1,0 +1,41 @@
+{
+  "type": "arch",
+  "title": "ZOS / copy stream / shm 广播的组件关系",
+  "subtitle": "控制消息走共享内存环；张量走 pinned 主机内存 + copy stream；两条路都不经过 Python 拼装",
+  "width": 1180,
+  "rows": [
+    {"label": "控制面", "nodes": [
+      {"id": "step", "label": "LLMEngine.step", "kind": "green"},
+      {"id": "exec", "label": "Worker.execute_model_step", "kind": "green", "sub": "run_workers"},
+      {"id": "mq", "label": "MessageQueue", "sub": "SPMC·gloo 组"},
+      {"id": "ring", "label": "ShmBroadcast ring", "sub": "8 MiB"}
+    ]},
+    {"label": "ZOS 准备", "nodes": [
+      {"id": "pzi", "label": "prepare_zos_inputs", "sub": "remap / seqlens"},
+      {"id": "pdzi", "label": "prepare_decode_zos_inputs", "sub": "block_tables / state_ids"},
+      {"id": "upd", "label": "update_metadata_for_sampling", "sub": "回写 seqlen_q"}
+    ]},
+    {"label": "H2D", "nodes": [
+      {"id": "pin", "label": "pinned 主机缓冲", "sub": "torch pinned"},
+      {"id": "h2d", "label": "copy_streams.h2d_batch", "sub": "Batch 上下文"},
+      {"id": "todev", "label": "to_device (C++)", "sub": "copy stream + event"}
+    ]},
+    {"label": "设备侧", "nodes": [
+      {"id": "fwd", "label": "forward + sample", "kind": "accent"},
+      {"id": "mapped", "label": "mapped host memory", "sub": "seqlens_q 回写"},
+      {"id": "evo", "label": "cuda Event", "sub": "sample_end_evt"}
+    ]}
+  ],
+  "links": [
+    {"from": "step", "to": "exec", "label": "driver_kwargs", "color": "green"},
+    {"from": "exec", "to": "mq", "label": "(method, kwargs)"},
+    {"from": "mq", "to": "ring", "label": "pickle 帧", "color": "dim"},
+    {"from": "exec", "to": "pzi"},
+    {"from": "exec", "to": "pdzi"},
+    {"from": "pzi", "to": "pin"},
+    {"from": "pin", "to": "h2d", "label": "批量提交"},
+    {"from": "h2d", "to": "todev", "label": "sources"},
+    {"from": "todev", "to": "fwd", "label": "H2D + event", "color": "accent"},
+    {"from": "fwd", "to": "mapped", "label": "写回", "color": "blue", "dashed": true}
+  ]
+}

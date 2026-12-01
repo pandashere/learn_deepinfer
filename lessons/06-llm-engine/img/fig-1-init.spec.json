@@ -1,0 +1,41 @@
+{
+  "type": "arch",
+  "title": "LLMEngine.__init__ 的初始化顺序与每段的失败面",
+  "subtitle": "worker → cache → scheduler 是硬顺序：后一段依赖前一段产出的对象",
+  "width": 1180,
+  "rows": [
+    {"label": "1 前置", "nodes": [
+      {"id": "tok", "label": "tokenizer"},
+      {"id": "mm", "label": "MultiModalProcessor", "kind": "ghost", "sub": "可选"},
+      {"id": "pool", "label": "RequestOutputPool", "kind": "blue"}
+    ]},
+    {"label": "2 worker", "nodes": [
+      {"id": "cp", "label": "cp worker 子进程", "kind": "ghost", "sub": "先起、daemon"},
+      {"id": "dw", "label": "driver Worker", "kind": "green", "sub": "本进程内构造"}
+    ]},
+    {"label": "3 cache", "nodes": [
+      {"id": "load", "label": "load_model"},
+      {"id": "prof", "label": "profile_num_available_blocks"},
+      {"id": "initc", "label": "init_cache_engine", "sub": "+ warm_up_model"},
+      {"id": "curve", "label": "decode_perf_curve", "kind": "ghost", "sub": "回填"}
+    ]},
+    {"label": "4 scheduler", "nodes": [
+      {"id": "bm", "label": "BlockManager", "sub": "num_gpu_blocks 决定块数"},
+      {"id": "sm", "label": "state BlockManager", "kind": "ghost", "sub": "state 槽"},
+      {"id": "sch", "label": "C++ Scheduler", "kind": "accent"},
+      {"id": "dr", "label": "DeferredRelease"}
+    ]}
+  ],
+  "links": [
+    {"from": "tok", "to": "dw", "label": "分词器"},
+    {"from": "cp", "to": "dw", "color": "dim"},
+    {"from": "dw", "to": "load", "label": "load_model"},
+    {"from": "load", "to": "prof", "label": "显存探测"},
+    {"from": "prof", "to": "initc", "label": "块数"},
+    {"from": "initc", "to": "curve", "dashed": true},
+    {"from": "prof", "to": "bm", "label": "块数"},
+    {"from": "bm", "to": "sch", "color": "dim"},
+    {"from": "sm", "to": "sch", "color": "dim"},
+    {"from": "sch", "to": "dr", "dashed": true}
+  ]
+}

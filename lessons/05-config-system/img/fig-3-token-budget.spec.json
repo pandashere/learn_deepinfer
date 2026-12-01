@@ -1,0 +1,100 @@
+{
+  "type": "flow",
+  "title": "max_num_batched_tokens 的旅程：从调用方参数到 C++ 预算",
+  "subtitle": "同一个值被算两遍（ModelConfig 一次、SchedulerConfig 一次），在 SchedulerConfig 里过校验，最后由 cast<int>() 落到 C++",
+  "width": 1240,
+  "actors": [
+    {
+      "id": "caller",
+      "label": "offline_inference.py",
+      "kind": "ghost"
+    },
+    {
+      "id": "llm",
+      "label": "LLM.__init__",
+      "kind": "blue"
+    },
+    {
+      "id": "args",
+      "label": "EngineArgs",
+      "kind": "blue"
+    },
+    {
+      "id": "cfg",
+      "label": "config 构造函数",
+      "kind": "green"
+    },
+    {
+      "id": "eng",
+      "label": "LLMEngine",
+      "kind": "accent"
+    },
+    {
+      "id": "cpp",
+      "label": "C++ Scheduler"
+    }
+  ],
+  "steps": [
+    {
+      "from": "caller",
+      "to": "llm",
+      "label": "max_num_batched_tokens=32768",
+      "note": "offline_inference.py:49"
+    },
+    {
+      "from": "llm",
+      "to": "args",
+      "label": "EngineArgs(**kwargs)",
+      "note": "llm.py:70"
+    },
+    {
+      "from": "args",
+      "to": "args",
+      "label": "create_engine_configs()",
+      "note": "arg_utils.py:62"
+    },
+    {
+      "from": "args",
+      "to": "cfg",
+      "label": "ModelConfig 先算一次",
+      "note": "config.py:71"
+    },
+    {
+      "from": "cfg",
+      "to": "cfg",
+      "label": "SchedulerConfig 再算一次",
+      "note": "config.py:207"
+    },
+    {
+      "from": "cfg",
+      "to": "cfg",
+      "label": "_verify_args()",
+      "note": "非 chunked 时预算 ≥ max_model_len"
+    },
+    {
+      "from": "args",
+      "to": "eng",
+      "label": "from_engine_args",
+      "color": "blue",
+      "note": "llm_engine.py:483"
+    },
+    {
+      "from": "eng",
+      "to": "cpp",
+      "label": "_create_scheduler → Scheduler(...)",
+      "note": "llm_engine.py:308"
+    },
+    {
+      "from": "cpp",
+      "to": "cpp",
+      "label": "读字段并 cast（:96）",
+      "color": "green"
+    },
+    {
+      "from": "cpp",
+      "to": "cpp",
+      "label": "进入每步预算（:123/:515）",
+      "color": "green"
+    }
+  ]
+}

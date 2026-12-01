@@ -1,0 +1,23 @@
+{
+  "type": "flow",
+  "title": "一次 decode attention 的调用链",
+  "subtitle": "_decode_attention → 融合判据 → attention_backend → flash_mla → 回写 context → wv/o 投影",
+  "width": 1180,
+  "actors": [
+    {"id": "attn", "label": "V4Attention", "sub": "_decode_attention", "kind": "accent"},
+    {"id": "gate", "label": "融合判据", "sub": "fused kwargs"},
+    {"id": "ab", "label": "attention_backend", "sub": "decode_mla_mqa_sparse", "kind": "blue"},
+    {"id": "kern", "label": "flash_mla kernel", "sub": "fused_norm_rope_attn_rope_cast", "kind": "purple"},
+    {"id": "post", "label": "wv/o 投影", "sub": "fp8_einsum", "kind": "green"}
+  ],
+  "steps": [
+    {"from": "attn", "to": "gate", "label": "positions", "note": "打包 cos_sin_cache / rope_dim / eps"},
+    {"from": "gate", "to": "attn", "label": "None 或 kwargs", "note": "None = 走未融合路径", "color": "dim"},
+    {"from": "attn", "to": "ab", "label": "q_b / key_cache / index", "note": "另带 sched_meta、softmax_scale、sink"},
+    {"from": "ab", "to": "kern", "label": "per-32 fp8", "note": "q 未 norm、未 rope，kernel 内一次做完", "color": "purple"},
+    {"from": "kern", "to": "ab", "label": "output_fp8 + sf", "color": "purple"},
+    {"from": "ab", "to": "attn", "label": "(fp8, sf) context", "note": "返回 tuple，跳过 per_token_cast", "color": "green"},
+    {"from": "attn", "to": "post", "label": "context_fp8", "color": "green"},
+    {"from": "post", "to": "attn", "label": "hidden 5120", "note": "v41f 融合或 einsum + out_proj", "color": "green"}
+  ]
+}

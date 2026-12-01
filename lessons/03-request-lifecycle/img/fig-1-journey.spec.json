@@ -1,0 +1,29 @@
+{
+  "type": "flow",
+  "title": "一次 LLM.generate 的端到端数据流",
+  "subtitle": "LLM → LLMEngine → C++ Scheduler → Worker → ModelRunner → RequestOutput（一个调度步；ZOS 开启时第 11 步挪到下一步开头）",
+  "width": 1240,
+  "stepHeight": 56,
+  "actors": [
+    {"id": "llm", "label": "LLM", "sub": "llm.py:23"},
+    {"id": "eng", "label": "LLMEngine", "sub": "llm_engine.py:131", "kind": "green"},
+    {"id": "sch", "label": "Scheduler（C++）", "sub": "scheduler.hpp:81", "kind": "purple"},
+    {"id": "wrk", "label": "Worker", "sub": "worker.py:52"},
+    {"id": "run", "label": "ModelRunner", "sub": "model_runner.py:55", "kind": "blue"},
+    {"id": "gpu", "label": "GPU / KV cache", "sub": "cache_engine", "kind": "yellow"}
+  ],
+  "steps": [
+    {"from": "llm", "to": "eng", "label": "add_request", "note": "Sequence 进 waiting 队列"},
+    {"from": "llm", "to": "eng", "label": "step()", "note": "_run_engine 的循环体"},
+    {"from": "eng", "to": "sch", "label": "schedule(pool)", "note": "组批、分配块、定步型"},
+    {"from": "sch", "to": "eng", "label": "SchedulerOutputs", "color": "green", "note": "外加 SequenceMetadata 列表"},
+    {"from": "eng", "to": "wrk", "label": "execute_model_step", "note": "is_prompt / is_placeholder"},
+    {"from": "wrk", "to": "run", "label": "execute_main_model", "note": "InputMetadata → forward"},
+    {"from": "run", "to": "gpu", "label": "forward / graph replay", "note": "本步 KV 写入块表"},
+    {"from": "gpu", "to": "run", "label": "logits", "color": "green"},
+    {"from": "wrk", "to": "run", "label": "execute_sample"},
+    {"from": "run", "to": "wrk", "label": "SamplerOutput", "color": "green"},
+    {"from": "wrk", "to": "eng", "label": "post_process", "note": "回灌 token、判停、构建输出"},
+    {"from": "eng", "to": "llm", "label": "RequestOutput[]", "color": "blue", "note": "uint64 指针数组"}
+  ]
+}

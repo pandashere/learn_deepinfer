@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="620" viewBox="0 0 1180 620" font-family="-apple-system, 'Segoe UI', system-ui, 'Noto Sans SC', 'Microsoft YaHei', sans-serif">
+<title>一次请求的时间切片：TTFT 与 TPOT 分别由哪些片段构成</title>
+<rect x="0" y="0" width="1180" height="620" rx="12" fill="#0e1118"/>
+<defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ff7a3c"/></marker>
+</defs>
+<text x="28" y="40" font-size="22.4" font-weight="650" fill="#e4e9f1">一次请求的时间切片：TTFT 与 TPOT 分别由哪些片段构成</text>
+<text x="28" y="64" font-size="14.0" fill="#97a3b4">横轴是示意时间轴（t0…t7 等距，不对应固定毫秒）；三条泳道分别是 CPU 线程、device 流与指标快照</text>
+<line x1="28" y1="78" x2="1152" y2="78" stroke="#2a3548" stroke-width="1"/>
+<line x1="210.0" y1="100" x2="210.0" y2="480" stroke="#2a3548" stroke-width="1" stroke-dasharray="2 6" opacity="0.55"/>
+<text x="210.0" y="112" font-size="11.8" font-family="ui-monospace, 'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-weight="500" fill="#5f6b7d" text-anchor="middle" dominant-baseline="central" opacity="1.0">t0</text>
+<line x1="340.0" y1="100" x2="340.0" y2="480" stroke="#2a3548" stroke-width="1" stroke-dasharray="2 6" opacity="0.55"/>
+<text x="340.0" y="112" font-size="11.8" font-family="ui-monospace, 'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-weight="500" fill="#5f6b7d" text-anchor="middle" dominant-baseline="central" opacity="1.0">t1</text>
+<line x1="470.0" y1="100" x2="470.0" y2="480" stroke="#2a3548" stroke-width="1" stroke-dasharray="2 6" opacity="0.55"/>
+<text x="470.0" y="112" font-size="11.8" font-family="ui-monospace, 'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-weight="500" fill="#5f6b7d" text-anchor="middle" dominant-baseline="central" opacity="1.0">t2</text>
+<line x1="600.0" y1="100" x2="600.0" y2="480" stroke="#2a3548" stroke-width="1" stroke-dasharray="2 6" opacity="0.55"/>
+<text x="600.0" y="112" font-size="11.8" font-family="ui-monospace, 'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-weight="500" fill="#5f6b7d" text-anchor="middle" dominant-baseline="central" opacity="1.0">t3</text>
+<line x1="730.0" y1="100" x2="730.0" y2="480" stroke="#2a3548" stroke-width="1" stroke-dasharray="2 6" opacity="0.55"/>
+<text x="730.0" y="112" font-size="11.8" font-family="ui-monospace, 'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-weight="500" fill="#5f6b7d" text-anchor="middle" dominant-baseline="central" opacity="1.0">t4</text>
+<line x1="860.0" y1="100" x2="860.0" y2="480" stroke="#2a3548" stroke-width="1" stroke-dasharray="2 6" opacity="0.55"/>
+<text x="860.0" y="112" font-size="11.8" font-family="ui-monospace, 'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-weight="500" fill="#5f6b7d" text-anchor="middle" dominant-baseline="central" opacity="1.0">t5</text>
+<line x1="990.0" y1="100" x2="990.0" y2="480" stroke="#2a3548" stroke-width="1" stroke-dasharray="2 6" opacity="0.55"/>
+<text x="990.0" y="112" font-size="11.8" font-family="ui-monospace, 'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-weight="500" fill="#5f6b7d" text-anchor="middle" dominant-baseline="central" opacity="1.0">t6</text>
+<line x1="1120.0" y1="100" x2="1120.0" y2="480" stroke="#2a3548" stroke-width="1" stroke-dasharray="2 6" opacity="0.55"/>
+<text x="1120.0" y="112" font-size="11.8" font-family="ui-monospace, 'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-weight="500" fill="#5f6b7d" text-anchor="middle" dominant-baseline="central" opacity="1.0">t7</text>
+<rect x="28" y="144" width="170" height="58" rx="6" fill="#141924" stroke="#2a3548" stroke-width="1" opacity="1.0"/>
+<text x="36" y="160" font-size="14.0" font-family="ui-monospace, 'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-weight="650" fill="#58a6ff" text-anchor="start" dominant-baseline="central" opacity="1.0">engine 线程</text>
+<text x="36" y="180" font-size="11.2" font-family="-apple-system, 'Segoe UI', system-ui, 'Noto Sans SC', 'Microsoft YaHei', sans-serif" font-weight="500" fill="#97a3b4" text-anchor="start" dominant-baseline="central" opacity="1.0">schedule / post</text>
+<rect x="28" y="244" width="170" height="58" rx="6" fill="#141924" stroke="#2a3548" stroke-width="1" opacity="1.0"/>
+<text x="36" y="260" font-size="14.0" font-family="ui-monospace, 'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-weight="650" fill="#3fb950" text-anchor="start" dominant-baseline="central" opacity="1.0">device 流</text>
+<text x="36" y="280" font-size="11.2" font-family="-apple-system, 'Segoe UI', system-ui, 'Noto Sans SC', 'Microsoft YaHei', sans-serif" font-weight="500" fill="#97a3b4" text-anchor="start" dominant-baseline="central" opacity="1.0">forward / sample</text>
+<rect x="28" y="344" width="170" height="58" rx="6" fill="#141924" stroke="#2a3548" stroke-width="1" opacity="1.0"/>
+<text x="36" y="360" font-size="14.0" font-family="ui-monospace, 'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-weight="650" fill="#ff7a3c" text-anchor="start" dominant-baseline="central" opacity="1.0">指标</text>
+<text x="36" y="380" font-size="11.2" font-family="-apple-system, 'Segoe UI', system-ui, 'Noto Sans SC', 'Microsoft YaHei', sans-serif" font-weight="500" fill="#97a3b4" text-anchor="start" dominant-baseline="central" opacity="1.0">TTFT / SPS / TPS</text>
+<rect x="210.0" y="132" width="461.5" height="300" rx="8" fill="#ff7a3c" stroke="#ff7a3c" stroke-width="1" opacity="0.06" stroke-dasharray="4 5"/>
+<text x="216.0" y="470" font-size="12.3" font-family="-apple-system, 'Segoe UI', system-ui, 'Noto Sans SC', 'Microsoft YaHei', sans-serif" font-weight="600" fill="#ffb86b" text-anchor="start" dominant-baseline="central" opacity="1.0">TTFT = 排队 + prefill + 采样 + 回传（首 token 之前的一切）</text>
+<rect x="216.5" y="150" width="117.0" height="40" rx="7" fill="#58a6ff" stroke="#58a6ff" stroke-width="1" opacity="0.25"/>
+<text x="275.0" y="170" font-size="12.9" font-family="-apple-system, 'Segoe UI', system-ui, 'Noto Sans SC', 'Microsoft YaHei', sans-serif" font-weight="600" fill="#e4e9f1" text-anchor="middle" dominant-baseline="central" opacity="1.0">add_request</text>
+<text x="275.0" y="205" font-size="11.2" font-family="ui-monospace, 'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-weight="500" fill="#97a3b4" text-anchor="middle" dominant-baseline="central" opacity="1.0">arrival_time 落在这里</text>
+<rect x="340.0" y="150" width="123.5" height="40" rx="7" fill="#58a6ff" stroke="#58a6ff" stroke-width="1" opacity="0.25"/>
+<text x="401.75" y="170" font-size="12.9" font-family="-apple-system, 'Segoe UI', system-ui, 'Noto Sans SC', 'Microsoft YaHei', sans-serif" font-weight="600" fill="#e4e9f1" text-anchor="middle" dominant-baseline="central" opacity="1.0">schedule</text>
+<text x="401.75" y="205" font-size="11.2" font-family="ui-monospace, 'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-weight="500" fill="#97a3b4" text-anchor="middle" dominant-baseline="central" opacity="1.0">选批 + 下发 forward</text>
+<rect x="470.0" y="150" width="58.5" height="40" rx="7" fill="#5f6b7d" stroke="#5f6b7d" stroke-width="1" opacity="0.25"/>
+<text x="499.25" y="170" font-size="12.9" font-family="-apple-system, 'Segoe UI', system-ui, 'Noto Sans SC', 'Microsoft YaHei', sans-serif" font-weight="600" fill="#e4e9f1" text-anchor="middle" dominant-baseline="central" opacity="1.0">等 GPU</text>
+<rect x="528.5" y="150" width="143.0" height="40" rx="7" fill="#58a6ff" stroke="#58a6ff" stroke-width="1" opacity="0.25"/>
+<text x="600.0" y="170" font-size="12.9" font-family="-apple-system, 'Segoe UI', system-ui, 'Noto Sans SC', 'Microsoft YaHei', sans-serif" font-weight="600" fill="#e4e9f1" text-anchor="middle" dominant-baseline="central" opacity="1.0">post_process</text>
+<text x="600.0" y="205" font-size="11.2" font-family="ui-monospace, 'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-weight="500" fill="#97a3b4" text-anchor="middle" dominant-baseline="central" opacity="1.0">首个 token 在同步后处理</text>
+<rect x="678.0" y="150" width="110.5" height="40" rx="7" fill="#58a6ff" stroke="#58a6ff" stroke-width="1" opacity="0.25"/>
+<text x="733.25" y="170" font-size="12.9" font-family="-apple-system, 'Segoe UI', system-ui, 'Noto Sans SC', 'Microsoft YaHei', sans-serif" font-weight="600" fill="#e4e9f1" text-anchor="middle" dominant-baseline="central" opacity="1.0">log_stats</text>
+<text x="733.25" y="205" font-size="11.2" font-family="ui-monospace, 'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-weight="500" fill="#97a3b4" text-anchor="middle" dominant-baseline="central" opacity="1.0">TTFT 在这里进窗口</text>
+<rect x="795.0" y="150" width="117.0" height="40" rx="7" fill="#58a6ff" stroke="#58a6ff" stroke-width="1" opacity="0.25"/>
+<text x="853.5" y="170" font-size="12.9" font-family="-apple-system, 'Segoe UI', system-ui, 'Noto Sans SC', 'Microsoft YaHei', sans-serif" font-weight="600" fill="#e4e9f1" text-anchor="middle" dominant-baseline="central" opacity="1.0">decode 循环</text>
+<rect x="346.5" y="250" width="175.5" height="40" rx="7" fill="#3fb950" stroke="#3fb950" stroke-width="1" opacity="0.25"/>
+<text x="434.25" y="270" font-size="12.9" font-family="-apple-system, 'Segoe UI', system-ui, 'Noto Sans SC', 'Microsoft YaHei', sans-serif" font-weight="600" fill="#e4e9f1" text-anchor="middle" dominant-baseline="central" opacity="1.0">prefill forward</text>
+<text x="434.25" y="305" font-size="11.2" font-family="ui-monospace, 'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-weight="500" fill="#97a3b4" text-anchor="middle" dominant-baseline="central" opacity="1.0">chunked：一个 chunk 一个 prompt 步</text>
+<rect x="528.5" y="250" width="68.89999999999998" height="40" rx="7" fill="#3fb950" stroke="#3fb950" stroke-width="1" opacity="0.25"/>
+<text x="562.95" y="270" font-size="12.9" font-family="-apple-system, 'Segoe UI', system-ui, 'Noto Sans SC', 'Microsoft YaHei', sans-serif" font-weight="600" fill="#e4e9f1" text-anchor="middle" dominant-baseline="central" opacity="1.0">sample</text>
+<rect x="795.0" y="250" width="104.0" height="40" rx="7" fill="#3fb950" stroke="#3fb950" stroke-width="1" opacity="0.25"/>
+<text x="847.0" y="270" font-size="12.9" font-family="-apple-system, 'Segoe UI', system-ui, 'Noto Sans SC', 'Microsoft YaHei', sans-serif" font-weight="600" fill="#e4e9f1" text-anchor="middle" dominant-baseline="central" opacity="1.0">decode forward</text>
+<rect x="899.0" y="250" width="62.39999999999998" height="40" rx="7" fill="#3fb950" stroke="#3fb950" stroke-width="1" opacity="0.25"/>
+<text x="930.2" y="270" font-size="12.9" font-family="-apple-system, 'Segoe UI', system-ui, 'Noto Sans SC', 'Microsoft YaHei', sans-serif" font-weight="600" fill="#e4e9f1" text-anchor="middle" dominant-baseline="central" opacity="1.0">sample</text>
+<rect x="210.0" y="350" width="461.5" height="34" rx="7" fill="#ff7a3c" stroke="#ff7a3c" stroke-width="1" opacity="0.25"/>
+<text x="440.75" y="370" font-size="12.9" font-family="-apple-system, 'Segoe UI', system-ui, 'Noto Sans SC', 'Microsoft YaHei', sans-serif" font-weight="600" fill="#e4e9f1" text-anchor="middle" dominant-baseline="central" opacity="1.0">TTFT 窗口（未封口）</text>
+<rect x="678.0" y="350" width="110.5" height="34" rx="7" fill="#ff7a3c" stroke="#ff7a3c" stroke-width="1" opacity="0.25"/>
+<text x="733.25" y="370" font-size="12.9" font-family="-apple-system, 'Segoe UI', system-ui, 'Noto Sans SC', 'Microsoft YaHei', sans-serif" font-weight="600" fill="#e4e9f1" text-anchor="middle" dominant-baseline="central" opacity="1.0">TTFT 落盘</text>
+<rect x="795.0" y="350" width="247.0" height="34" rx="7" fill="#ff7a3c" stroke="#ff7a3c" stroke-width="1" opacity="0.25"/>
+<text x="918.5" y="370" font-size="12.9" font-family="-apple-system, 'Segoe UI', system-ui, 'Noto Sans SC', 'Microsoft YaHei', sans-serif" font-weight="600" fill="#e4e9f1" text-anchor="middle" dominant-baseline="central" opacity="1.0">SPS / TPS 每步刷新</text>
+<line x1="671.5" y1="128" x2="671.5" y2="466" stroke="#d29922" stroke-width="1.4" stroke-dasharray="5 5"/>
+<circle cx="671.5" cy="128" r="4" fill="#d29922"/>
+<text x="679.5" y="128" font-size="11.8" font-family="-apple-system, 'Segoe UI', system-ui, 'Noto Sans SC', 'Microsoft YaHei', sans-serif" font-weight="500" fill="#d29922" text-anchor="start" dominant-baseline="central" opacity="1.0">首 token 写回：TTFT 封口</text>
+<text x="808.0" y="452" font-size="11.2" font-family="-apple-system, 'Segoe UI', system-ui, 'Noto Sans SC', 'Microsoft YaHei', sans-serif" font-weight="500" fill="#97a3b4" text-anchor="middle" dominant-baseline="central" opacity="1.0">相邻 decode 步的间隔 = TPOT 的实测值</text>
+<text x="210" y="500" font-size="12.9" font-family="-apple-system, 'Segoe UI', system-ui, 'Noto Sans SC', 'Microsoft YaHei', sans-serif" font-weight="500" fill="#97a3b4" text-anchor="start" dominant-baseline="central" opacity="1.0">TTFT 在 C++ 里算：ts − arrival_time，只在 output_len == 1 那次 push（scheduler.hpp:1101-1103）</text>
+<text x="210" y="522" font-size="12.9" font-family="-apple-system, 'Segoe UI', system-ui, 'Noto Sans SC', 'Microsoft YaHei', sans-serif" font-weight="500" fill="#97a3b4" text-anchor="start" dominant-baseline="central" opacity="1.0">cur_SPS = 1/step_dur；step_dur 是相邻两步的间隔，ZOS 下取 last_step_interval（stats_logger.py:417-425）</text>
+<text x="210" y="544" font-size="12.9" font-family="-apple-system, 'Segoe UI', system-ui, 'Noto Sans SC', 'Microsoft YaHei', sans-serif" font-weight="500" fill="#5f6b7d" text-anchor="start" dominant-baseline="central" opacity="1.0">cur_TPS = Σgen_tokens/step_dur；TPOT 没有直接字段，≈ scheduled/cur_TPS</text>
+<text x="210" y="566" font-size="12.9" font-family="-apple-system, 'Segoe UI', system-ui, 'Noto Sans SC', 'Microsoft YaHei', sans-serif" font-weight="500" fill="#5f6b7d" text-anchor="start" dominant-baseline="central" opacity="1.0">队列时间只进 TTFT，不抬 SPS；prefill 步进 prompt_TPS，decode 步进 completion_TPS</text>
+<circle r="5" fill="#ffb86b" opacity="0.95"><animateMotion dur="9s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.85;1" calcMode="linear" path="M210,98 L1120,98"/></circle>
+<line x1="210" y1="100" x2="210" y2="470" stroke="#ffb86b" stroke-width="1.2" opacity="0.5"><animate attributeName="x1" values="210;1120;1120" dur="9s" repeatCount="indefinite"/><animate attributeName="x2" values="210;1120;1120" dur="9s" repeatCount="indefinite"/></line>
+</svg>

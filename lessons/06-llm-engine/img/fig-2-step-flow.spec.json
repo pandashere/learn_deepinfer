@@ -1,0 +1,101 @@
+{
+  "type": "flow",
+  "title": "step() 的一轮：调度 → 执行 → 处理输出（ZOS 打开，默认路径）",
+  "subtitle": "ZOS 打开时的顺序：forward 本步 → post_process 上一步 → sample 本步；本轮返回的 request_outputs 是上一轮 post_process 的产物",
+  "width": 1220,
+  "actors": [
+    {
+      "id": "py",
+      "label": "LLMEngine",
+      "kind": "accent"
+    },
+    {
+      "id": "cpp",
+      "label": "C++ Scheduler",
+      "kind": "green"
+    },
+    {
+      "id": "wk",
+      "label": "Worker",
+      "kind": "blue"
+    },
+    {
+      "id": "out",
+      "label": "输出池"
+    }
+  ],
+  "steps": [
+    {
+      "from": "py",
+      "to": "cpp",
+      "label": "schedule(sequence_metadata_pool)",
+      "note": "llm_engine.py:914"
+    },
+    {
+      "from": "cpp",
+      "to": "py",
+      "label": "(seq_metadata_list, scheduler_outputs)",
+      "color": "green",
+      "note": "scheduled_seqs + seqlens_q"
+    },
+    {
+      "from": "py",
+      "to": "wk",
+      "label": "execute_model_step",
+      "note": "is_prompt / is_placeholder"
+    },
+    {
+      "from": "wk",
+      "to": "wk",
+      "label": "① forward 本步",
+      "note": "execute_main_model"
+    },
+    {
+      "from": "wk",
+      "to": "py",
+      "label": "② post_process(上一步)",
+      "color": "blue",
+      "note": "engine_callbacks.post_process_fn"
+    },
+    {
+      "from": "py",
+      "to": "py",
+      "label": "_process_model_outputs",
+      "note": "process_MTPInfo → process_outputs"
+    },
+    {
+      "from": "py",
+      "to": "cpp",
+      "label": "scheduler.process_outputs(...)",
+      "note": "置状态、推 token"
+    },
+    {
+      "from": "py",
+      "to": "out",
+      "label": "build_request_outputs",
+      "color": "accent",
+      "note": "uint64 指针数组"
+    },
+    {
+      "from": "wk",
+      "to": "wk",
+      "label": "③ sample 本步",
+      "note": "execute_sample"
+    },
+    {
+      "from": "wk",
+      "to": "py",
+      "label": "pre_sampler_sync",
+      "color": "dim",
+      "note": "DeferredRelease.release + free_seq"
+    },
+    {
+      "from": "wk",
+      "to": "py",
+      "label": "返回（上一轮的）request_outputs",
+      "dashed": true,
+      "color": "accent",
+      "note": "本步输出留到下一步处理"
+    }
+  ]
+}

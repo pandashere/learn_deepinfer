@@ -1,0 +1,93 @@
+{
+  "type": "flow",
+  "title": "EPLB 一次重排：从 token 计数到专家落点变化",
+  "subtitle": "以 EP 组内 4 个 rank 为例（EP0）；先搬权重、后切映射，逻辑专家编号不变",
+  "width": 1180,
+  "stepHeight": 66,
+  "actors": [
+    {
+      "id": "policy",
+      "label": "EPLB policy",
+      "kind": "accent",
+      "sub": "每 rank 本地一份"
+    },
+    {
+      "id": "r0",
+      "label": "rank 0",
+      "kind": "green",
+      "sub": "1.0×"
+    },
+    {
+      "id": "r1",
+      "label": "rank 1",
+      "sub": "1.0×"
+    },
+    {
+      "id": "r2",
+      "label": "rank 2",
+      "kind": "yellow",
+      "sub": "3.2× 热点"
+    },
+    {
+      "id": "r3",
+      "label": "rank 3",
+      "sub": "0.8× 冷卡"
+    }
+  ],
+  "steps": [
+    {
+      "from": "r0",
+      "to": "policy",
+      "label": "每 step 的 expert_count",
+      "color": "dim",
+      "dashed": true,
+      "note": "dispatch 的 cumulative_local_expert_recv_stats 直接累加，窗口 [100, L, 4]"
+    },
+    {
+      "from": "policy",
+      "to": "policy",
+      "label": "逐层 reduce 到 owner",
+      "color": "blue",
+      "note": ""
+    },
+    {
+      "from": "policy",
+      "to": "r1",
+      "label": "schedule_experts_distributed",
+      "note": "先 eplb_replicate 给热点逻辑专家加副本，再 eplb_batch_greedy 分到各卡"
+    },
+    {
+      "from": "policy",
+      "to": "r2",
+      "label": "新的 phy→logical 映射",
+      "note": "重排前 r2 = {e5, e6, e7}；重排后 r2 = {e9, e9, e2}（槽位数不变）"
+    },
+    {
+      "from": "r1",
+      "to": "r2",
+      "label": "远端读 e9 权重",
+      "note": "GPU 读对端 IPC mirror；NPU 走 UDMA GET；跨机走 isend/irecv"
+    },
+    {
+      "from": "r2",
+      "to": "r2",
+      "label": "卡内补齐第 2 个副本",
+      "color": "green",
+      "note": ""
+    },
+    {
+      "from": "r2",
+      "to": "r3",
+      "label": "e5 搬到冷卡",
+      "color": "green",
+      "note": "重排后 r2 ≈1.1×、r3 ≈1.2×"
+    },
+    {
+      "from": "r3",
+      "to": "r3",
+      "label": "SHUFFLE_OPS.sync",
+      "color": "dim",
+      "note": ""
+    }
+  ]
+}

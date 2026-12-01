@@ -1,0 +1,115 @@
+{
+  "type": "flow",
+  "title": "从 schema 到采样的结构化输出数据流",
+  "subtitle": "编译只发生一次（线程池），每步只做 accept → fill bitmask → apply → softmax",
+  "width": 1400,
+  "stepHeight": 62,
+  "actors": [
+    {
+      "id": "client",
+      "label": "SamplingParams",
+      "kind": "blue",
+      "sub": "so_args"
+    },
+    {
+      "id": "engine",
+      "label": "LLMEngine",
+      "kind": "green",
+      "sub": "add_request / step"
+    },
+    {
+      "id": "builder",
+      "label": "SOMatcherBuilder",
+      "kind": "yellow",
+      "sub": "thread pool"
+    },
+    {
+      "id": "compiler",
+      "label": "XGrammarCompiler",
+      "sub": "cache"
+    },
+    {
+      "id": "matcher",
+      "label": "XGrammarMatcher",
+      "kind": "purple",
+      "sub": "per-seq state"
+    },
+    {
+      "id": "mask",
+      "label": "SoMaskBuffer",
+      "kind": "accent",
+      "sub": "pinned CPU"
+    },
+    {
+      "id": "sampler",
+      "label": "TargetSampling",
+      "sub": "logits → softmax"
+    }
+  ],
+  "steps": [
+    {
+      "from": "client",
+      "to": "engine",
+      "label": "so_args",
+      "note": "schema_type / schema，可选 trigger_token_ids、bound_token_id"
+    },
+    {
+      "from": "engine",
+      "to": "builder",
+      "label": "submit(seq)",
+      "note": "enqueue=True 走异步；调用方自管调度时同步 build"
+    },
+    {
+      "from": "builder",
+      "to": "compiler",
+      "label": "dispatch_and_compile",
+      "note": "json → compile_json_schema(strict)；regex；ebnf"
+    },
+    {
+      "from": "compiler",
+      "to": "builder",
+      "label": "CompiledGrammar",
+      "dashed": true,
+      "note": "自动机可跨 matcher 共享，同 schema 命中缓存"
+    },
+    {
+      "from": "builder",
+      "to": "matcher",
+      "label": "from_compiled",
+      "note": "分配 mask_after_eos；inner_matcher 回滚上限 nextn+2"
+    },
+    {
+      "from": "builder",
+      "to": "engine",
+      "label": "pump → add_sequence",
+      "color": "green",
+      "note": "pre_sampler_sync 每步 try_result，就绪才入调度"
+    },
+    {
+      "from": "mask",
+      "to": "matcher",
+      "label": "fill_vocab_mask",
+      "note": "状态 2 先喂回上步 token；草稿逐个试接受"
+    },
+    {
+      "from": "matcher",
+      "to": "mask",
+      "label": "bitmask + row_mask",
+      "color": "purple",
+      "note": "容量 max_num_seqs×(nextn+1)；非活跃行保持 False"
+    },
+    {
+      "from": "mask",
+      "to": "sampler",
+      "label": "row_mask → 设备",
+      "note": "get_logits → blacklist(-inf) → apply_token_bitmask"
+    },
+    {
+      "from": "mask",
+      "to": "engine",
+      "label": "so_status",
+      "color": "green",
+      "note": "-1 判死 / 1 待首步 / 2 常规；由 prepare_so_masks 产出并随 SamplerOutput 回传"
+    }
+  ]
+}

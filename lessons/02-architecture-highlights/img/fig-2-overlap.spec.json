@@ -1,0 +1,18 @@
+{
+  "type": "flow",
+  "title": "异步调度：CPU 组下一步时，GPU 还在跑上一步",
+  "subtitle": "调度结果不立刻用，先发执行；结果晚一步到，靠延迟释放保证安全",
+  "width": 1120,
+  "actors": [
+    {"id": "cpu", "label": "CPU：调度", "kind": "green"},
+    {"id": "gpu", "label": "GPU：执行", "kind": "accent"},
+    {"id": "copy", "label": "拷贝/结果", "kind": "blue"}
+  ],
+  "steps": [
+    {"from": "cpu", "to": "gpu", "label": "launch step N"},
+    {"from": "cpu", "to": "cpu", "label": "组 step N+1（与 GPU 重叠）", "note": "ZOS 在这里省开销"},
+    {"from": "gpu", "to": "copy", "label": "step N-1 结果就绪", "color": "blue", "dashed": true},
+    {"from": "copy", "to": "cpu", "label": "处理 N-1、延迟释放", "color": "blue"},
+    {"from": "cpu", "to": "gpu", "label": "launch step N+1"}
+  ]
+}

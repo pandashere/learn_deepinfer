@@ -1,0 +1,25 @@
+{
+  "type": "flow",
+  "title": "从捕获到重放：一次解码步只花 select + replay",
+  "subtitle": "捕获只在初始化时发生一次（每个 batch 桶一次），重放发生在每个解码步；图内不能有 host 同步",
+  "width": 1240,
+  "stepHeight": 62,
+  "actors": [
+    {"id": "engine", "label": "LLMEngine", "kind": "ghost"},
+    {"id": "worker", "label": "Worker", "sub": "解码步", "kind": "accent"},
+    {"id": "mr", "label": "ModelRunner", "kind": "blue"},
+    {"id": "runner", "label": "CudaGraphRunner", "kind": "blue"},
+    {"id": "cuda", "label": "torch.cuda 图", "sub": "graph_memory_pool"}
+  ],
+  "steps": [
+    {"from": "engine", "to": "worker", "label": "warm_up_model", "note": "init_cache 的最后一步，只调一次"},
+    {"from": "worker", "to": "mr", "label": "capture_model", "note": "在三张图里最先捕获"},
+    {"from": "mr", "to": "runner", "label": "capture(kv_caches)", "note": "padding 序列 + 固定 output"},
+    {"from": "runner", "to": "cuda", "label": "warmup + capture", "note": "batch_sizes 由大到小逐个捕获", "color": "purple"},
+    {"from": "cuda", "to": "runner", "label": "CUDAGraph + 池", "note": "输出写进固定 buffer", "color": "purple"},
+    {"from": "engine", "to": "worker", "label": "下一步 decode", "note": "total_q 由调度器给出", "color": "dim"},
+    {"from": "worker", "to": "runner", "label": "select(total_q)", "note": "bisect_left 取不小于 total_q 的桶"},
+    {"from": "runner", "to": "cuda", "label": "graph.replay()", "note": "无 host 同步（forbid_cuda_sync）", "color": "green"},
+    {"from": "cuda", "to": "worker", "label": "forward output", "note": "padding 行按 num_reqs 排除", "color": "green"}
+  ]
+}

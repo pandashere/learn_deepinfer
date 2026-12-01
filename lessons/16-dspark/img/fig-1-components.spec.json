@@ -1,0 +1,178 @@
+{
+  "type": "arch",
+  "title": "DSpark 的组件：C++ 定预算、GPU 算接受、账本记 KV",
+  "subtitle": "四个角色带，同列垂直相连；箭头只跨相邻带，不跨行",
+  "width": 1300,
+  "rows": [
+    {
+      "label": "C++ 调度",
+      "height": 58,
+      "nodes": [
+        {
+          "id": "sched",
+          "label": "Scheduler",
+          "sub": "_schedule_decode",
+          "kind": "green"
+        },
+        {
+          "id": "varlen",
+          "label": "MTPVarlen.schedule",
+          "sub": "预算",
+          "kind": "green"
+        },
+        {
+          "id": "pmtp",
+          "label": "process_MTPInfo",
+          "sub": "写 accept_rates",
+          "kind": "green"
+        },
+        {
+          "id": "pout",
+          "label": "process_outputs",
+          "sub": "数接受、回填",
+          "kind": "green"
+        }
+      ]
+    },
+    {
+      "label": "状态账本",
+      "height": 58,
+      "nodes": [
+        {
+          "id": "mtpstate",
+          "label": "MtpState",
+          "sub": "draft_tokens / accept_rates",
+          "kind": "purple"
+        },
+        {
+          "id": "cnt",
+          "label": "schedule_cnt / process_cnt",
+          "sub": "配对与轮次",
+          "kind": "purple"
+        },
+        {
+          "id": "slot",
+          "label": "mtp.info_slot",
+          "sub": "0 = padding",
+          "kind": "purple"
+        },
+        {
+          "id": "kvc",
+          "label": "KvCacheState",
+          "sub": "num_tokens / block_table",
+          "kind": "purple"
+        }
+      ]
+    },
+    {
+      "label": "GPU 草稿",
+      "height": 58,
+      "nodes": [
+        {
+          "id": "dflash",
+          "label": "DFlash.decode_forward",
+          "sub": "models/mtp/dflash.py",
+          "kind": "accent"
+        },
+        {
+          "id": "conf",
+          "label": "ConfidenceHead",
+          "sub": "sigmoid(w·[h, m] / T)",
+          "kind": "accent"
+        },
+        {
+          "id": "pool",
+          "label": "MTPInfoPool",
+          "sub": "(max+1)×nextn 行",
+          "kind": "accent"
+        },
+        {
+          "id": "nextn_kv",
+          "label": "nextn_kv_caches",
+          "sub": "草稿层 KV",
+          "kind": "accent"
+        }
+      ]
+    },
+    {
+      "label": "GPU 验证",
+      "height": 58,
+      "nodes": [
+        {
+          "id": "ts",
+          "label": "TargetSampling",
+          "sub": "run_sampling",
+          "kind": "blue"
+        },
+        {
+          "id": "acc",
+          "label": "get_accept_result",
+          "sub": "前缀接受",
+          "kind": "blue"
+        },
+        {
+          "id": "fin",
+          "label": "finalize_sampling",
+          "sub": "打包输出",
+          "kind": "blue"
+        },
+        {
+          "id": "graph",
+          "label": "TS CudaGraphRunner",
+          "sub": "捕获与 replay",
+          "kind": "blue"
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "from": "varlen",
+      "to": "mtpstate",
+      "label": "accept_rates",
+      "color": "purple"
+    },
+    {
+      "from": "pmtp",
+      "to": "mtpstate",
+      "label": "写入",
+      "color": "purple"
+    },
+    {
+      "from": "sched",
+      "to": "cnt",
+      "color": "green"
+    },
+    {
+      "from": "pout",
+      "to": "kvc",
+      "label": "commit",
+      "color": "purple"
+    },
+    {
+      "from": "slot",
+      "to": "pool",
+      "label": "slot×nextn",
+      "color": "accent"
+    },
+    {
+      "from": "dflash",
+      "to": "ts",
+      "label": "nd 个草稿",
+      "color": "accent"
+    },
+    {
+      "from": "pool",
+      "to": "acc",
+      "label": "read_rows",
+      "color": "blue"
+    },
+    {
+      "from": "nextn_kv",
+      "to": "graph",
+      "label": "捕获",
+      "color": "dim",
+      "dashed": true
+    }
+  ]
+}

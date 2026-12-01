@@ -1,0 +1,193 @@
+{
+  "type": "arch",
+  "title": "窗口、回滚与 prefill epilogue 的关系",
+  "subtitle": "位置轴上的三段：被丢弃的历史、保留矩形（window + B）、以及 state 的 stored / dropped 分区",
+  "width": 1240,
+  "rows": [
+    {
+      "label": "position",
+      "height": 58,
+      "nodes": [
+        {
+          "id": "old",
+          "label": "0 … 8047 丢弃",
+          "kind": "ghost",
+          "sub": "clip_prefix = 8048"
+        },
+        {
+          "id": "keep",
+          "label": "保留矩形 144",
+          "kind": "accent",
+          "sub": "[data_len − keep, data_len)"
+        },
+        {
+          "id": "win",
+          "label": "窗口 128",
+          "kind": "blue",
+          "sub": "pos − window + 1"
+        },
+        {
+          "id": "back",
+          "label": "回滚 16",
+          "kind": "yellow",
+          "sub": "business B"
+        }
+      ]
+    },
+    {
+      "label": "metadata",
+      "height": 58,
+      "nodes": [
+        {
+          "id": "clip",
+          "label": "clip_prefix",
+          "kind": "yellow",
+          "sub": "8048"
+        },
+        {
+          "id": "qi",
+          "label": "query_indices",
+          "kind": "purple",
+          "sub": "8048 … 8191"
+        },
+        {
+          "id": "piv",
+          "label": "consumer pivots",
+          "kind": "purple",
+          "sub": "[total_q_c, 4]"
+        },
+        {
+          "id": "slot",
+          "label": "slot_mapping",
+          "sub": "-1 表示不写 ring"
+        }
+      ]
+    },
+    {
+      "label": "compute",
+      "height": 58,
+      "nodes": [
+        {
+          "id": "prod",
+          "label": "producer 全量",
+          "kind": "green",
+          "sub": "8192 行"
+        },
+        {
+          "id": "bnd",
+          "label": "boundary gather",
+          "kind": "purple",
+          "sub": "full → compact"
+        },
+        {
+          "id": "cons",
+          "label": "consumer 144 行",
+          "kind": "accent",
+          "sub": "窗口 ∩ 矩形"
+        }
+      ]
+    },
+    {
+      "label": "state & epilogue",
+      "height": 58,
+      "nodes": [
+        {
+          "id": "ring",
+          "label": "ring = window + R",
+          "kind": "blue",
+          "sub": "R = max(B, 3·nextn+1)"
+        },
+        {
+          "id": "stored",
+          "label": "stored: 前 n_prefill 层",
+          "kind": "green",
+          "sub": "state_size_to_disk"
+        },
+        {
+          "id": "dropped",
+          "label": "dropped: consumer SWA",
+          "kind": "ghost",
+          "sub": "靠 prefill 重算"
+        },
+        {
+          "id": "epi",
+          "label": "pre_sampler_sync",
+          "kind": "accent",
+          "sub": "pe_prepare / do_save"
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "from": "old",
+      "to": "clip",
+      "label": "丢弃",
+      "color": "dim",
+      "dashed": true
+    },
+    {
+      "from": "keep",
+      "to": "qi",
+      "label": "keep_len",
+      "color": "accent"
+    },
+    {
+      "from": "keep",
+      "to": "slot",
+      "label": "in_rect",
+      "color": "accent"
+    },
+    {
+      "from": "win",
+      "to": "piv",
+      "label": "可见域",
+      "color": "blue"
+    },
+    {
+      "from": "prod",
+      "to": "bnd",
+      "label": "full hidden",
+      "color": "green"
+    },
+    {
+      "from": "qi",
+      "to": "bnd",
+      "color": "purple"
+    },
+    {
+      "from": "piv",
+      "to": "cons",
+      "label": "attention 索引",
+      "color": "blue"
+    },
+    {
+      "from": "bnd",
+      "to": "cons",
+      "label": "compact hidden",
+      "color": "purple"
+    },
+    {
+      "from": "slot",
+      "to": "ring",
+      "color": "accent"
+    },
+    {
+      "from": "cons",
+      "to": "epi",
+      "label": "最后一行",
+      "color": "green"
+    },
+    {
+      "from": "ring",
+      "to": "stored",
+      "color": "green"
+    },
+    {
+      "from": "ring",
+      "to": "dropped",
+      "color": "dim",
+      "dashed": true
+    }
+  ]
+}

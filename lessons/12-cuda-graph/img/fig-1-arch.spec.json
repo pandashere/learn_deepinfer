@@ -1,0 +1,38 @@
+{
+  "type": "arch",
+  "title": "三类 CUDA Graph 的捕获与重放关系",
+  "subtitle": "捕获只在初始化发生一次，三类图共用同一个显存池与捕获流；解码步只做 select + replay",
+  "width": 1200,
+  "rows": [
+    {"label": "捕获入口（warm_up_model，依次执行）", "nodes": [
+      {"id": "cm", "label": "capture_model", "sub": "@535"},
+      {"id": "ct", "label": "capture_target_sampling_model", "sub": "@552"},
+      {"id": "cd", "label": "capture_dflash_model", "sub": "@574"}
+    ]},
+    {"label": "graph runner", "nodes": [
+      {"id": "main", "label": "CudaGraphRunner", "sub": "主模型前向", "kind": "blue"},
+      {"id": "ts", "label": "TargetSamplingCudaGraphRunner", "sub": "lm_head + 验证采样", "kind": "blue"},
+      {"id": "df", "label": "DFlashCudaGraphRunner", "sub": "MTP 草稿模型", "kind": "blue"}
+    ]},
+    {"label": "共享资源", "nodes": [
+      {"id": "pool", "label": "graph_memory_pool", "sub": "首个图建池，其余复用", "kind": "green"},
+      {"id": "stream", "label": "graph_stream", "sub": "三条图共用的捕获流"},
+      {"id": "buf", "label": "固定 output buffer", "sub": "按 max_batch_size 一次分配", "kind": "green"}
+    ]},
+    {"label": "解码步的消费方", "nodes": [
+      {"id": "replay", "label": "select + replay", "sub": "每个解码步调用", "kind": "yellow"},
+      {"id": "perf", "label": "DecodePerfCache", "sub": "桶→ms 曲线，桶序列来自主图", "kind": "purple"},
+      {"id": "sched", "label": "C++ MTPVarlen", "sub": "按曲线选桶与 draft 预算", "kind": "ghost"}
+    ]}
+  ],
+  "links": [
+    {"from": "cm", "to": "main", "label": "1"},
+    {"from": "ct", "to": "ts", "label": "2", "color": "dim"},
+    {"from": "cd", "to": "df", "label": "3", "color": "dim"},
+    {"from": "main", "to": "pool", "label": "建池", "color": "green"},
+    {"from": "ts", "to": "stream", "label": "共用流", "color": "dim"},
+    {"from": "df", "to": "stream", "color": "dim", "dashed": true},
+    {"from": "pool", "to": "replay", "label": "重放", "color": "yellow"},
+    {"from": "perf", "to": "sched", "label": "曲线", "color": "purple", "dashed": true}
+  ]
+}

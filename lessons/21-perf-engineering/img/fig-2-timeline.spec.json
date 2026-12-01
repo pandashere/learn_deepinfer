@@ -1,0 +1,148 @@
+{
+  "type": "gantt",
+  "title": "一次请求的时间切片：TTFT 与 TPOT 分别由哪些片段构成",
+  "subtitle": "横轴是示意时间轴（t0…t7 等距，不对应固定毫秒）；三条泳道分别是 CPU 线程、device 流与指标快照",
+  "lanes": [
+    {
+      "name": "engine 线程",
+      "sub": "schedule / post",
+      "color": "blue"
+    },
+    {
+      "name": "device 流",
+      "sub": "forward / sample",
+      "color": "green"
+    },
+    {
+      "name": "指标",
+      "sub": "TTFT / SPS / TPS",
+      "color": "accent"
+    }
+  ],
+  "band": {
+    "t0": 0.0,
+    "t1": 3.55,
+    "label": "TTFT = 排队 + prefill + 采样 + 回传（首 token 之前的一切）"
+  },
+  "bars": [
+    {
+      "lane": 0,
+      "t0": 0.05,
+      "t1": 0.95,
+      "label": "add_request",
+      "note": "arrival_time 落在这里",
+      "color": "blue"
+    },
+    {
+      "lane": 0,
+      "t0": 1.0,
+      "t1": 1.95,
+      "label": "schedule",
+      "note": "选批 + 下发 forward",
+      "color": "blue"
+    },
+    {
+      "lane": 0,
+      "t0": 2.0,
+      "t1": 2.45,
+      "label": "等 GPU",
+      "note": "",
+      "color": "mute"
+    },
+    {
+      "lane": 0,
+      "t0": 2.45,
+      "t1": 3.55,
+      "label": "post_process",
+      "note": "首个 token 在同步后处理",
+      "color": "blue"
+    },
+    {
+      "lane": 0,
+      "t0": 3.6,
+      "t1": 4.45,
+      "label": "log_stats",
+      "note": "TTFT 在这里进窗口",
+      "color": "blue"
+    },
+    {
+      "lane": 0,
+      "t0": 4.5,
+      "t1": 5.4,
+      "label": "decode 循环",
+      "note": "",
+      "color": "blue"
+    },
+    {
+      "lane": 1,
+      "t0": 1.05,
+      "t1": 2.4,
+      "label": "prefill forward",
+      "note": "chunked：一个 chunk 一个 prompt 步",
+      "color": "green"
+    },
+    {
+      "lane": 1,
+      "t0": 2.45,
+      "t1": 2.98,
+      "label": "sample",
+      "note": "",
+      "color": "green"
+    },
+    {
+      "lane": 1,
+      "t0": 4.5,
+      "t1": 5.3,
+      "label": "decode forward",
+      "note": "",
+      "color": "green"
+    },
+    {
+      "lane": 1,
+      "t0": 5.3,
+      "t1": 5.78,
+      "label": "sample",
+      "note": "",
+      "color": "green"
+    },
+    {
+      "lane": 2,
+      "t0": 0.0,
+      "t1": 3.55,
+      "label": "TTFT 窗口（未封口）",
+      "note": "",
+      "color": "accent"
+    },
+    {
+      "lane": 2,
+      "t0": 3.6,
+      "t1": 4.45,
+      "label": "TTFT 落盘",
+      "note": "",
+      "color": "accent"
+    },
+    {
+      "lane": 2,
+      "t0": 4.5,
+      "t1": 6.4,
+      "label": "SPS / TPS 每步刷新",
+      "note": "",
+      "color": "accent"
+    }
+  ],
+  "sync": {
+    "t": 3.55,
+    "label": "首 token 写回：TTFT 封口"
+  },
+  "copy_note": {
+    "t": 4.6,
+    "y": 452,
+    "label": "相邻 decode 步的间隔 = TPOT 的实测值"
+  },
+  "notes": [
+    "TTFT 在 C++ 里算：ts − arrival_time，只在 output_len == 1 那次 push（scheduler.hpp:1101-1103）",
+    "cur_SPS = 1/step_dur；step_dur 是相邻两步的间隔，ZOS 下取 last_step_interval（stats_logger.py:417-425）",
+    "cur_TPS = Σgen_tokens/step_dur；TPOT 没有直接字段，≈ scheduled/cur_TPS",
+    "队列时间只进 TTFT，不抬 SPS；prefill 步进 prompt_TPS，decode 步进 completion_TPS"
+  ]
+}

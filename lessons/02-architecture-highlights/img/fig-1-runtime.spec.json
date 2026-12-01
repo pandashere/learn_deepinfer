@@ -1,0 +1,36 @@
+{
+  "type": "arch",
+  "title": "运行时分层：Python 编排 + C++ 调度",
+  "subtitle": "一次 step 里，调度跨到 C++，执行回到 Python",
+  "width": 1140,
+  "rows": [
+    {"label": "caller", "nodes": [
+      {"id": "llm", "label": "LLM.generate", "kind": "blue"}
+    ]},
+    {"label": "python engine", "nodes": [
+      {"id": "engine", "label": "LLMEngine", "kind": "green"},
+      {"id": "cache", "label": "CacheEngine"},
+      {"id": "so", "label": "SO matcher"}
+    ]},
+    {"label": "c++ core", "nodes": [
+      {"id": "sched", "label": "Scheduler", "kind": "yellow"},
+      {"id": "bm", "label": "BlockManager"},
+      {"id": "zos", "label": "ZOS / 输入准备"}
+    ]},
+    {"label": "python worker", "nodes": [
+      {"id": "worker", "label": "Worker", "kind": "blue"},
+      {"id": "runner", "label": "ModelRunner"},
+      {"id": "graph", "label": "CUDA Graph"}
+    ]}
+  ],
+  "links": [
+    {"from": "llm", "to": "engine"},
+    {"from": "engine", "to": "sched", "label": "_C"},
+    {"from": "sched", "to": "bm"},
+    {"from": "sched", "to": "zos", "color": "yellow", "dashed": true},
+    {"from": "zos", "to": "worker", "label": "InputMetadata", "color": "yellow"},
+    {"from": "worker", "to": "runner"},
+    {"from": "runner", "to": "graph", "dashed": true},
+    {"from": "engine", "to": "cache", "color": "blue", "dashed": true}
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "type": "arch",
+  "title": "6 个请求、4 个槽位：135 步的时间轴",
+  "subtitle": "prompt 512 / 输出 64；max_num_seqs=4、max_num_batched_tokens=2048；nextn=0、ZOS 关闭",
+  "width": 1240,
+  "rows": [
+    {"label": "batch 1 · step 1–64", "nodes": [
+      {"id": "b1p", "label": "step 1 · prefill", "sub": "req#0–#3 · 4×512 = 2048 tok", "kind": "green"},
+      {"id": "b1d", "label": "step 2–64 · decode ×63", "sub": "每步 4 token", "kind": "green"},
+      {"id": "b1e", "label": "step 64 末", "sub": "4 条各 64 token，触到 max_tokens", "kind": "green"}
+    ]},
+    {"label": "空窗 · step 65–71", "nodes": [
+      {"id": "gap", "label": "占位步 ×7", "sub": "decode_step 63→69，第 72 步才到 70", "kind": "yellow"}
+    ]},
+    {"label": "batch 2 · step 72–135", "nodes": [
+      {"id": "b2p", "label": "step 72 · prefill", "sub": "req#4–#5 · 2×512 = 1024 tok", "kind": "blue"},
+      {"id": "b2d", "label": "step 73–135 · decode ×63", "sub": "每步 2 token", "kind": "blue"},
+      {"id": "b2e", "label": "step 135 末", "sub": "384 张 RequestOutput", "kind": "blue"}
+    ]}
+  ],
+  "links": [
+    {"from": "b1p", "to": "b1d"},
+    {"from": "b1d", "to": "b1e"},
+    {"from": "b1e", "to": "gap", "label": "槽位空出"},
+    {"from": "gap", "to": "b2p", "label": "第 72 步转 prefill"},
+    {"from": "b2p", "to": "b2d"},
+    {"from": "b2d", "to": "b2e"}
+  ]
+}

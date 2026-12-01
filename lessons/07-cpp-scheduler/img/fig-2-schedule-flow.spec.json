@@ -1,0 +1,100 @@
+{
+  "type": "flow",
+  "title": "一次调度步：投票 → 取序列 → 组批 → 提交（分配块）→ 产出 SchedulerOutputs",
+  "subtitle": "Scheduler::_schedule() 内部顺序；圆点沿箭头移动 = 该步的数据传递",
+  "width": 960,
+  "stepHeight": 60,
+  "actors": [
+    {
+      "id": "step",
+      "label": "LLMEngine.step",
+      "kind": "blue",
+      "sub": "Python"
+    },
+    {
+      "id": "sched",
+      "label": "Scheduler",
+      "kind": "green",
+      "sub": "_schedule()"
+    },
+    {
+      "id": "bm",
+      "label": "BlockManager",
+      "kind": "yellow",
+      "sub": "freelist"
+    },
+    {
+      "id": "pool",
+      "label": "SequenceMetadataPool",
+      "sub": "对象池"
+    },
+    {
+      "id": "worker",
+      "label": "Worker",
+      "kind": "accent",
+      "sub": "execute_model_step"
+    }
+  ],
+  "steps": [
+    {
+      "from": "step",
+      "to": "sched",
+      "label": "schedule(pool)",
+      "note": "gil_scoped_release + 组合锁；Python 线程不参与决策"
+    },
+    {
+      "from": "sched",
+      "to": "sched",
+      "label": "① 步型投票",
+      "note": "ALL/ANY 点 + 两次 _dp_allreduce（§3.2）"
+    },
+    {
+      "from": "sched",
+      "to": "sched",
+      "label": "② 取 waiting.front()",
+      "note": "schedulable 单调：队头不可调度即 break"
+    },
+    {
+      "from": "sched",
+      "to": "bm",
+      "label": "can_allocate_nolock(n)",
+      "note": "OK / LATER→break / NEVER→ignored"
+    },
+    {
+      "from": "sched",
+      "to": "sched",
+      "label": "③ 算 seqlen_q",
+      "note": "预算截断 + checkpoint + 图片边界 + cp_align"
+    },
+    {
+      "from": "sched",
+      "to": "sched",
+      "label": "④ 组批",
+      "note": "num_batched_tokens += align(seqlen_q)"
+    },
+    {
+      "from": "sched",
+      "to": "bm",
+      "label": "⑤ 提交段：allocate_seq",
+      "note": "块只在提交段分配（scheduler.hpp:562-565）"
+    },
+    {
+      "from": "sched",
+      "to": "pool",
+      "label": "allocate(seq, …)",
+      "note": "SequenceMetadata 借用 block_table"
+    },
+    {
+      "from": "sched",
+      "to": "step",
+      "label": "return (list, outputs)",
+      "note": "SchedulerOutputs 借用 clone_* 存储"
+    },
+    {
+      "from": "step",
+      "to": "worker",
+      "label": "execute_model_step",
+      "note": "prompt_run 决定输入准备路径"
+    }
+  ]
+}

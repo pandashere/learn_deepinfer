@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="350" viewBox="0 0 960 350" font-family="-apple-system, 'Segoe UI', system-ui, 'Noto Sans SC', 'Microsoft YaHei', sans-serif">
+<title>一个序列的 block 表：逻辑块号 → 物理 block id（block_size = 64）</title>
+<rect x="0" y="0" width="960" height="350" rx="12" fill="#0e1118"/>
+<defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ff7a3c"/></marker>
+<marker id="arrow-dim" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#97a3b4"/></marker>
+<marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#58a6ff"/></marker>
+</defs>
+<text x="28" y="40" font-size="22.4" font-weight="650" fill="#e4e9f1">一个序列的 block 表：逻辑块号 → 物理 block id（block_size = 64）</text>
+<text x="28" y="64" font-size="14.0" fill="#97a3b4">序列只保存 block_table 这张间接表；物理块号由 BlockManager 发放（0 号保留，其余从空闲链表中取）</text>
+<line x1="28" y1="78" x2="932" y2="78" stroke="#2a3548" stroke-width="1"/>
+<rect x="250.59999999999985" y="118" width="219.0400000000001" height="50" rx="9" fill="#12271a" stroke="#3fb950" stroke-width="1.2"/><text x="360.1199999999999" y="143.0" font-size="15.7" font-family="ui-monospace, 'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-weight="650" fill="#8ee6a8" text-anchor="middle" dominant-baseline="central">seq A</text>
+<text x="360.1199999999999" y="158" font-size="11.8" font-family="ui-monospace, 'JetBrains Mono', 'Cascadia Code', Consolas, monospace" fill="#5f6b7d" text-anchor="middle">len=200 · num_tokens=200 · 4 块</text>
+<path d="M360.1199999999999,168 C360.1199999999999,193.0 113.27999999999997,193.0 113.27999999999997,218" fill="none" stroke="#3fb950" stroke-width="1.4" opacity="0.9" marker-end="url(#arrow)"/>
+<rect x="40" y="218" width="146.55999999999995" height="50" rx="9" fill="#141924" stroke="#2a3548" stroke-width="1.2"/><text x="113.27999999999997" y="243.0" font-size="15.7" font-family="ui-monospace, 'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-weight="650" fill="#e4e9f1" text-anchor="middle" dominant-baseline="central">block_table[0]</text>
+<text x="113.27999999999997" y="258" font-size="11.8" font-family="ui-monospace, 'JetBrains Mono', 'Cascadia Code', Consolas, monospace" fill="#5f6b7d" text-anchor="middle">块 17 · tok 0-63</text>
+<path d="M360.1199999999999,168 C360.1199999999999,193.0 277.8399999999999,193.0 277.8399999999999,218" fill="none" stroke="#3fb950" stroke-width="1.4" opacity="0.9" marker-end="url(#arrow)"/>
+<rect x="204.55999999999995" y="218" width="146.55999999999995" height="50" rx="9" fill="#141924" stroke="#2a3548" stroke-width="1.2"/><text x="277.8399999999999" y="243.0" font-size="15.7" font-family="ui-monospace, 'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-weight="650" fill="#e4e9f1" text-anchor="middle" dominant-baseline="central">block_table[1]</text>
+<text x="277.8399999999999" y="258" font-size="11.8" font-family="ui-monospace, 'JetBrains Mono', 'Cascadia Code', Consolas, monospace" fill="#5f6b7d" text-anchor="middle">块 18 · tok 64-127</text>
+<path d="M360.1199999999999,168 C360.1199999999999,193.0 442.39999999999986,193.0 442.39999999999986,218" fill="none" stroke="#3fb950" stroke-width="1.4" opacity="0.9" marker-end="url(#arrow)"/>
+<rect x="369.1199999999999" y="218" width="146.55999999999995" height="50" rx="9" fill="#141924" stroke="#2a3548" stroke-width="1.2"/><text x="442.39999999999986" y="243.0" font-size="15.7" font-family="ui-monospace, 'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-weight="650" fill="#e4e9f1" text-anchor="middle" dominant-baseline="central">block_table[2]</text>
+<text x="442.39999999999986" y="258" font-size="11.8" font-family="ui-monospace, 'JetBrains Mono', 'Cascadia Code', Consolas, monospace" fill="#5f6b7d" text-anchor="middle">块 19 · tok 128-191</text>
+<path d="M360.1199999999999,168 C360.1199999999999,193.0 606.9599999999998,193.0 606.9599999999998,218" fill="none" stroke="#2a3548" stroke-width="1.4" opacity="0.9" marker-end="url(#arrow-dim)"/>
+<rect x="533.6799999999998" y="218" width="146.55999999999995" height="50" rx="9" fill="#141924" stroke="#2a3548" stroke-width="1.2"/><text x="606.9599999999998" y="243.0" font-size="15.7" font-family="ui-monospace, 'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-weight="650" fill="#e4e9f1" text-anchor="middle" dominant-baseline="central">block_table[3]</text>
+<text x="606.9599999999998" y="258" font-size="11.8" font-family="ui-monospace, 'JetBrains Mono', 'Cascadia Code', Consolas, monospace" fill="#5f6b7d" text-anchor="middle">块 20 · 只填到 199</text>
+</svg>

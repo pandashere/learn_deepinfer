@@ -1,0 +1,19 @@
+{
+  "type": "flow",
+  "title": "读一章的工作流",
+  "subtitle": "先预测、再对照源码、最后用脚本验收",
+  "width": 1080,
+  "actors": [
+    {"id": "reader", "label": "你", "kind": "blue"},
+    {"id": "chapter", "label": "章节正文", "kind": "accent"},
+    {"id": "source", "label": "源码（含 C++）"},
+    {"id": "check", "label": "check_refs", "kind": "green"}
+  ],
+  "steps": [
+    {"from": "reader", "to": "chapter", "label": "读正文，先猜实现"},
+    {"from": "chapter", "to": "source", "label": "跳到 路径:行号"},
+    {"from": "source", "to": "reader", "label": "对照、修正心智模型", "color": "blue"},
+    {"from": "reader", "to": "check", "label": "跑一遍校验"},
+    {"from": "check", "to": "chapter", "label": "引用越界？回查版本", "color": "green", "dashed": true}
+  ]
+}

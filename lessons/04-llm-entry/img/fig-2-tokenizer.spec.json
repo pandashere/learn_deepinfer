@@ -1,0 +1,98 @@
+{
+  "type": "arch",
+  "title": "HF tokenizer 的加载分支与 release 策略",
+  "subtitle": "get_hf_tokenizer：先按 config.json 的 tokenizer_compatibility 选类，再对 release 词表做四项断言与修补",
+  "width": 1240,
+  "rows": [
+    {
+      "label": "HF 目录",
+      "nodes": [
+        {
+          "id": "tj",
+          "label": "tokenizer.json",
+          "sub": "必须存在"
+        },
+        {
+          "id": "tc",
+          "label": "tokenizer_config.json",
+          "sub": "必须存在"
+        },
+        {
+          "id": "cfg",
+          "label": "config.json",
+          "sub": "可选：tokenizer_compatibility"
+        }
+      ]
+    },
+    {
+      "label": "选类（tokenizer.py）",
+      "nodes": [
+        {
+          "id": "am",
+          "label": "auto_map 自定义类",
+          "sub": "load_class_from_file"
+        },
+        {
+          "id": "nat",
+          "label": "AutoTokenizer",
+          "sub": "compatibility=native"
+        },
+        {
+          "id": "llama",
+          "label": "LlamaTokenizerFast",
+          "sub": "release（默认）",
+          "kind": "green"
+        }
+      ]
+    },
+    {
+      "label": "release 修补",
+      "nodes": [
+        {
+          "id": "bos",
+          "label": "BOS = 0",
+          "sub": "add_bos_token=True"
+        },
+        {
+          "id": "pad",
+          "label": "PAD = 2",
+          "sub": "<｜▁pad▁｜>"
+        },
+        {
+          "id": "mm",
+          "label": "MM span",
+          "sub": "id 129280–129300"
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "from": "tc",
+      "to": "am",
+      "label": "auto_map"
+    },
+    {
+      "from": "cfg",
+      "to": "nat",
+      "label": "native"
+    },
+    {
+      "from": "cfg",
+      "to": "llama",
+      "label": "release"
+    },
+    {
+      "from": "llama",
+      "to": "bos"
+    },
+    {
+      "from": "llama",
+      "to": "pad"
+    },
+    {
+      "from": "llama",
+      "to": "mm"
+    }
+  ]
+}

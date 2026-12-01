@@ -1,0 +1,15 @@
+{
+  "type": "tree",
+  "title": "runtime_max_model_len 的三段加数",
+  "subtitle": "它不是 max_model_len 的别名，而是「最远可能被写入的位置」：prompt/输出 + 调度在途 + 草稿",
+  "width": 1100,
+  "rowHeight": 104,
+  "root": {"label": "runtime_max_model_len", "sub": "max_model_len + 3·nextn (+nextn+1)", "kind": "accent", "children": [
+    {"label": "max_model_len", "sub": "用户序列上限", "edge": "hit", "edge_label": "基准"},
+    {"label": "scheduler_overhead", "sub": "nextn + (nextn+1 if ZOS)", "kind": "green", "children": [
+      {"label": "nextn", "sub": "= USE_NEXTN_DECODE", "edge": "hit", "edge_label": "恒有"},
+      {"label": "nextn + 1", "sub": "仅 ZOS=1", "edge": "hit", "edge_label": "在途一步"}
+    ]},
+    {"label": "draft_overhead", "sub": "nextn", "edge": "hit", "edge_label": "草稿位"}
+  ]}
+}

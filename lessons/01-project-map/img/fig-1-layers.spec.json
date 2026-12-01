@@ -1,0 +1,35 @@
+{
+  "type": "arch",
+  "title": "DeepInfer 仓库的分层",
+  "subtitle": "Python 入口与执行 + C++ 调度 + 硬件/拓扑 + 外部内核占位",
+  "width": 1120,
+  "rows": [
+    {"label": "northbound", "nodes": [
+      {"id": "llm", "label": "LLM / examples", "kind": "accent"},
+      {"id": "ve", "label": "VE（多模态）", "kind": "ghost"}
+    ]},
+    {"label": "python runtime", "nodes": [
+      {"id": "engine", "label": "LLMEngine", "kind": "green"},
+      {"id": "worker", "label": "Worker / ModelRunner", "kind": "blue"},
+      {"id": "models", "label": "models / layers"}
+    ]},
+    {"label": "c++ core", "nodes": [
+      {"id": "sched", "label": "Scheduler", "kind": "yellow"},
+      {"id": "seq", "label": "Sequence / BlockManager"},
+      {"id": "zos", "label": "ZOS / shm / copy"}
+    ]},
+    {"label": "platform", "nodes": [
+      {"id": "cluster", "label": "deep_cluster（拓扑/绑核）", "kind": "purple"},
+      {"id": "vendor", "label": "vendor（FlashMLA/DeepGEMM/DeepEP）", "kind": "ghost"}
+    ]}
+  ],
+  "links": [
+    {"from": "llm", "to": "engine", "label": "generate"},
+    {"from": "engine", "to": "sched", "label": "_C"},
+    {"from": "engine", "to": "worker"},
+    {"from": "worker", "to": "models"},
+    {"from": "sched", "to": "seq"},
+    {"from": "worker", "to": "vendor", "dashed": true, "color": "dim"},
+    {"from": "cluster", "to": "worker", "dashed": true, "color": "purple"}
+  ]
+}

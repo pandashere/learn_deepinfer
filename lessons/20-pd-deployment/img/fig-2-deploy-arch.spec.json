@@ -1,0 +1,56 @@
+{
+  "type": "arch",
+  "title": "生产部署：VE / Prefill / Decode 三类实例，外面套 KV cache 与四层负载均衡",
+  "subtitle": "灰底虚线框 = 本仓库未包含（README 第 38–42 行、deployment Q&A 第 21 行）；彩色框 = 仓库里能读到的代码。箭头只走相邻两层，不跨层穿透",
+  "width": 1340,
+  "rows": [
+    {
+      "label": "client / entry",
+      "height": 58,
+      "nodes": [
+        {"id": "entry", "label": "Entrypoint", "kind": "blue", "sub": "协议 → token 序列"},
+        {"id": "recipe", "label": "DeepSeek Recipe", "kind": "blue", "sub": "编解码 / 分流式解析"},
+        {"id": "check", "label": "KV 匹配 (CHECK)", "kind": "ghost", "sub": "哈希链前缀匹配 · 未包含"}
+      ]
+    },
+    {
+      "label": "E / P / D instances",
+      "height": 62,
+      "nodes": [
+        {"id": "ve", "label": "VE 实例", "kind": "yellow", "sub": "1 GPU，便宜卡即可"},
+        {"id": "p", "label": "Prefill 实例", "kind": "green", "sub": "EP2–8 / DP2–8"},
+        {"id": "store", "label": "KV Cache Store", "kind": "ghost", "sub": "3FS · 未包含"},
+        {"id": "d", "label": "Decode 实例", "kind": "accent", "sub": "EP64–128 Wide-EP"}
+      ]
+    },
+    {
+      "label": "load balancing",
+      "height": 58,
+      "nodes": [
+        {"id": "vlb", "label": "VE LB", "kind": "ghost", "sub": "按机器 + patch 数 · 未包含"},
+        {"id": "plb", "label": "Prefill LB", "kind": "ghost", "sub": "4 档 context 分桶 · 未包含"},
+        {"id": "dlb", "label": "Decode LB", "kind": "ghost", "sub": "请求数 + KV 总长 · 未包含"},
+        {"id": "eplb", "label": "EPLB", "kind": "purple", "sub": "本仓库有（第 14 章）"}
+      ]
+    },
+    {
+      "label": "this repo（同一份代码，三种角色）",
+      "height": 58,
+      "nodes": [
+        {"id": "eng", "label": "本仓库代码", "kind": "default", "sub": "engine_type 决定角色"},
+        {"id": "wk", "label": "Worker / ModelRunner", "kind": "default", "sub": "prefill 与 decode 共用"},
+        {"id": "sch", "label": "C++ Scheduler", "kind": "default", "sub": "PROMPT/COMPLETION 分派"}
+      ]
+    }
+  ],
+  "links": [
+    {"from": "entry", "to": "recipe", "label": "encode"},
+    {"from": "check", "to": "store", "color": "dim", "dashed": true, "label": "CHECK 查前缀"},
+    {"from": "vlb", "to": "ve", "color": "dim", "dashed": true},
+    {"from": "plb", "to": "p", "color": "dim", "dashed": true, "label": "拉取"},
+    {"from": "dlb", "to": "d", "color": "dim", "dashed": true, "label": "下发"},
+    {"from": "eplb", "to": "d", "color": "purple", "label": "专家重排"},
+    {"from": "p", "to": "store", "color": "green", "label": "写块"},
+    {"from": "store", "to": "d", "color": "green", "label": "读块"}
+  ]
+}

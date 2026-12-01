@@ -1,0 +1,26 @@
+{
+  "type": "flow",
+  "title": "一次 8k prompt 的有界重放：截断 → 保留后缀 → prefill",
+  "subtitle": "clip_prefix = data_len − KEEP_TOKENS − q_start；只有保留矩形内的 consumer 行进入计算",
+  "width": 1360,
+  "stepHeight": 62,
+  "actors": [
+    {"id": "req", "label": "Sequence", "kind": "blue", "sub": "8192 tokens"},
+    {"id": "sched", "label": "Scheduler", "kind": "green", "sub": "_schedule()"},
+    {"id": "prep", "label": "prepare_prompt_v4", "kind": "yellow", "sub": "C++ metadata"},
+    {"id": "prod", "label": "Producer layers", "sub": "0 … n_prefill-1"},
+    {"id": "bnd", "label": "consumer 边界", "kind": "purple", "sub": "boundary gather"},
+    {"id": "cons", "label": "Consumer layers", "sub": "n_prefill … n_layer-1"},
+    {"id": "ring", "label": "SWA ring", "kind": "accent", "sub": "StateBlock"}
+  ],
+  "steps": [
+    {"from": "req", "to": "sched", "label": "seqlen_q / seqlen_k", "note": "单 chunk：q_start = 0，data_len = 8192"},
+    {"from": "sched", "to": "prep", "label": "PrepareArgs", "note": "mode=compact, keep=144, window=128, B=16；先校验 keep ≥ window + B"},
+    {"from": "prep", "to": "prep", "label": "clip_prefix = 8048", "note": "keep_len = 144；占位行 slot = -1，保留行按 pos % swa_block_size 取槽"},
+    {"from": "prep", "to": "prod", "label": "full 8192 行", "note": "producer 层不截断：全量 prefill，写共享 KV"},
+    {"from": "prod", "to": "bnd", "label": "full hidden", "note": "residual / HC 懒数据同样是 full 布局"},
+    {"from": "bnd", "to": "cons", "label": "compact 144 行", "note": "yoco_boundary_compact：gather(query_indices)"},
+    {"from": "cons", "to": "ring", "label": "slot_mapping_store_swa", "note": "只写 in_rect 且距 chunk 末尾 ≤ swa_block_size 的行"},
+    {"from": "cons", "to": "sched", "label": "最后一行 logits", "note": "采样位置 8191；KV 留在 ring，供 rollback 与 decode", "color": "green"}
+  ]
+}

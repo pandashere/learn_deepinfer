@@ -1,0 +1,30 @@
+{
+  "type": "arch",
+  "title": "课程的四类资产与校验链",
+  "subtitle": "源码是唯一事实来源；章节与图由脚本校验后才算完成",
+  "width": 1120,
+  "rows": [
+    {"label": "fact source", "nodes": [
+      {"id": "src", "label": "DeepInfer 源码", "kind": "blue", "sub": ".deepinfer-src @ 7008148"},
+      {"id": "cpp", "label": "csrc/ C++", "kind": "ghost"}
+    ]},
+    {"label": "course", "nodes": [
+      {"id": "ch", "label": "22 章 README", "kind": "accent"},
+      {"id": "fig", "label": "img/*.svg 图", "kind": "purple"},
+      {"id": "gloss", "label": "术语表", "kind": "ghost"}
+    ]},
+    {"label": "checks", "nodes": [
+      {"id": "refs", "label": "check_refs.py", "kind": "green"},
+      {"id": "dia", "label": "diagram.py --validate", "kind": "green"},
+      {"id": "viewer", "label": "viewer（阅读器）", "kind": "default"}
+    ]}
+  ],
+  "links": [
+    {"from": "src", "to": "ch", "label": "路径:行号"},
+    {"from": "cpp", "to": "ch", "label": "绑定接口"},
+    {"from": "ch", "to": "fig", "label": "引用"},
+    {"from": "refs", "to": "ch", "color": "green", "dashed": true},
+    {"from": "dia", "to": "fig", "color": "green", "dashed": true},
+    {"from": "viewer", "to": "ch", "color": "dim"}
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "type": "arch",
+  "title": "算子层调用栈：层 → 判据 → kernel 入口 → 提供方 → 构建",
+  "subtitle": "同列即同一条链；Python 层只做选择与形状适配，计算全在下面四行",
+  "width": 1300,
+  "rows": [
+    {"label": "层", "height": 58, "nodes": [
+      {"id": "attn", "label": "V4Attention", "sub": "attn.py", "kind": "accent"},
+      {"id": "linear", "label": "ReplicatedLinear", "sub": "linear.py"},
+      {"id": "normrope", "label": "RMSNorm · RotaryEmbedding", "sub": "layernorm / rotary_embedding.py"},
+      {"id": "dotl", "label": "Sampler · DFlash", "sub": "调用 tilelang_ops"}
+    ]},
+    {"label": "判据", "height": 58, "nodes": [
+      {"id": "gate", "label": "融合门", "sub": "attn.py:91-95", "kind": "green"},
+      {"id": "dtype", "label": "dtype + 32B 对齐", "sub": "linear.py:83-172", "kind": "green"},
+      {"id": "fp8", "label": "use_fp8", "sub": "layernorm.py:35", "kind": "green"},
+      {"id": "backend", "label": "后端名", "sub": "cuda | asc", "kind": "green"}
+    ]},
+    {"label": "入口", "height": 58, "nodes": [
+      {"id": "ab", "label": "attention_backend.py", "sub": "prefill / decode 两入口", "kind": "blue"},
+      {"id": "dg", "label": "deep_gemm", "sub": "fp8_fp4_gemm_nt"},
+      {"id": "tk", "label": "tile_kernels", "sub": "quant + transform"},
+      {"id": "ops", "label": "tilelang_ops/ops.py", "sub": "ops.xxx_tl(...)", "kind": "blue"}
+    ]},
+    {"label": "来源", "height": 58, "nodes": [
+      {"id": "fmla", "label": "flash_mla", "sub": "vendor/FlashMLA", "kind": "purple"},
+      {"id": "dgemm", "label": "DeepGEMM", "sub": "vendor/DeepGEMM", "kind": "purple"},
+      {"id": "tkern", "label": "TileKernels", "sub": "pip 包", "kind": "purple"},
+      {"id": "cudaasc", "label": "cuda/ 与 asc/", "sub": "35 / 34 个 *_tl", "kind": "purple"}
+    ]},
+    {"label": "构建", "height": 58, "nodes": [
+      {"id": "bv", "label": "build_vendor.sh", "sub": "submodule → wheel", "kind": "yellow"},
+      {"id": "wheels", "label": "vendor-wheels", "sub": "build/<tag>/ 下", "kind": "yellow"},
+      {"id": "req", "label": "requirements-*.txt", "sub": "钉 tilelang / tile-kernels", "kind": "yellow"},
+      {"id": "lazy", "label": "tilelang_ops/lazy.py", "sub": "惰性 JIT", "kind": "yellow"}
+    ]}
+  ],
+  "links": [
+    {"from": "attn", "to": "gate", "color": "green"},
+    {"from": "linear", "to": "dtype"},
+    {"from": "normrope", "to": "fp8"},
+    {"from": "dotl", "to": "backend", "color": "blue"},
+    {"from": "gate", "to": "ab", "color": "blue"},
+    {"from": "dtype", "to": "dg"},
+    {"from": "fp8", "to": "tk"},
+    {"from": "backend", "to": "ops", "color": "blue"},
+    {"from": "ab", "to": "fmla", "color": "purple"},
+    {"from": "dg", "to": "dgemm", "color": "purple"},
+    {"from": "tk", "to": "tkern", "color": "purple"},
+    {"from": "ops", "to": "cudaasc", "color": "purple"},
+    {"from": "fmla", "to": "bv", "color": "dim", "dashed": true},
+    {"from": "dgemm", "to": "wheels", "color": "dim", "dashed": true},
+    {"from": "tkern", "to": "req", "color": "dim", "dashed": true},
+    {"from": "cudaasc", "to": "lazy", "color": "dim", "dashed": true}
+  ]
+}

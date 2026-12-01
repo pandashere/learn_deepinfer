@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="636" viewBox="0 0 1120 636" font-family="-apple-system, 'Segoe UI', system-ui, 'Noto Sans SC', 'Microsoft YaHei', sans-serif">
+<title>一个 step 里 KV cache 的三段生命周期：分配 → 写入 → 回收</title>
+<rect x="0" y="0" width="1120" height="636" rx="12" fill="#0e1118"/>
+<defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ff7a3c"/></marker>
+<marker id="arrow-dim" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#97a3b4"/></marker>
+<marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#58a6ff"/></marker>
+</defs>
+<text x="28" y="40" font-size="22.4" font-weight="650" fill="#e4e9f1">一个 step 里 KV cache 的三段生命周期：分配 → 写入 → 回收</text>
+<text x="28" y="64" font-size="14.0" fill="#97a3b4">分配与回收发生在 C++ 调度器；写入发生在 GPU kernel；三者靠 block_table 对齐</text>
+<line x1="28" y1="78" x2="1092" y2="78" stroke="#2a3548" stroke-width="1"/>
+<line x1="116.48000000000002" y1="162" x2="116.48000000000002" y2="596" stroke="#2a3548" stroke-width="1" stroke-dasharray="3 6"/>
+<line x1="412.16" y1="162" x2="412.16" y2="596" stroke="#2a3548" stroke-width="1" stroke-dasharray="3 6"/>
+<line x1="707.84" y1="162" x2="707.84" y2="596" stroke="#2a3548" stroke-width="1" stroke-dasharray="3 6"/>
+<line x1="1003.52" y1="162" x2="1003.52" y2="596" stroke="#2a3548" stroke-width="1" stroke-dasharray="3 6"/>
+<rect x="43.78" y="96" width="145.40000000000003" height="58" rx="9" fill="#12271a" stroke="#3fb950" stroke-width="1.2"/><text x="116.48000000000002" y="125.0" font-size="15.7" font-family="-apple-system, 'Segoe UI', system-ui, 'Noto Sans SC', 'Microsoft YaHei', sans-serif" font-weight="650" fill="#8ee6a8" text-anchor="middle" dominant-baseline="central">Scheduler (C++)</text>
+<rect x="350.8" y="96" width="122.72000000000001" height="58" rx="9" fill="#12271a" stroke="#3fb950" stroke-width="1.2"/><text x="412.16" y="119.0" font-size="15.7" font-family="-apple-system, 'Segoe UI', system-ui, 'Noto Sans SC', 'Microsoft YaHei', sans-serif" font-weight="650" fill="#8ee6a8" text-anchor="middle" dominant-baseline="central">BlockManager</text><text x="412.16" y="136.0" font-size="11.2" font-family="ui-monospace, 'JetBrains Mono', 'Cascadia Code', Consolas, monospace" fill="#5f6b7d" text-anchor="middle" dominant-baseline="central">ref_counts_</text>
+<rect x="651.84" y="96" width="112" height="58" rx="9" fill="#0f2233" stroke="#58a6ff" stroke-width="1.2"/><text x="707.84" y="119.0" font-size="15.7" font-family="-apple-system, 'Segoe UI', system-ui, 'Noto Sans SC', 'Microsoft YaHei', sans-serif" font-weight="650" fill="#9ecbff" text-anchor="middle" dominant-baseline="central">gpu_blocks</text><text x="707.84" y="136.0" font-size="11.2" font-family="ui-monospace, 'JetBrains Mono', 'Cascadia Code', Consolas, monospace" fill="#5f6b7d" text-anchor="middle" dominant-baseline="central">uint8 块池</text>
+<rect x="927.04" y="96" width="152.96000000000004" height="58" rx="9" fill="#2a1a12" stroke="#ff7a3c" stroke-width="1.2"/><text x="1003.52" y="125.0" font-size="15.7" font-family="-apple-system, 'Segoe UI', system-ui, 'Noto Sans SC', 'Microsoft YaHei', sans-serif" font-weight="650" fill="#ffb86b" text-anchor="middle" dominant-baseline="central">Attention kernel</text>
+<line x1="124.48000000000002" y1="186" x2="404.16" y2="186" stroke="#ff7a3c" stroke-width="1.6" opacity="0.9" marker-end="url(#arrow)"/>
+<rect x="191.62600000000003" y="159" width="145.38800000000006" height="21" rx="10" fill="#1a2130" stroke="#2a3548" stroke-width="1"/><text x="264.32000000000005" y="170" font-size="12.9" fill="#e4e9f1" text-anchor="middle" dominant-baseline="central">allocate_nolock(n)</text>
+<line x1="124.48000000000002" y1="186" x2="404.16" y2="186" stroke="#ff7a3c" stroke-width="3.2" opacity="0" stroke-linecap="round"><animate attributeName="opacity" dur="7.00s" begin="0.0s" repeatCount="indefinite" keyTimes="0;0.06;0.18;1" values="0;0.32;0;0"/></line>
+<text x="124.48000000000002" y="208" font-size="11.8" font-family="ui-monospace, 'JetBrains Mono', 'Cascadia Code', Consolas, monospace" fill="#5f6b7d">waiting 里的 seq 首次被调度：按 prompt 长度圈块</text>
+<line x1="404.16" y1="252" x2="124.48000000000002" y2="252" stroke="#ff7a3c" stroke-width="1.6" opacity="0.9" marker-end="url(#arrow)"/>
+<rect x="222.97300000000004" y="225" width="82.69400000000002" height="21" rx="10" fill="#1a2130" stroke="#2a3548" stroke-width="1"/><text x="264.32000000000005" y="236" font-size="12.9" fill="#e4e9f1" text-anchor="middle" dominant-baseline="central">block ids</text>
+<line x1="404.16" y1="252" x2="124.48000000000002" y2="252" stroke="#ff7a3c" stroke-width="3.2" opacity="0" stroke-linecap="round"><animate attributeName="opacity" dur="7.00s" begin="0.9s" repeatCount="indefinite" keyTimes="0;0.06;0.18;1" values="0;0.32;0;0"/></line>
+<text x="124.48000000000002" y="274" font-size="11.8" font-family="ui-monospace, 'JetBrains Mono', 'Cascadia Code', Consolas, monospace" fill="#5f6b7d">写回 seq.cache.block_table，引用计数置 1</text>
+<line x1="124.48000000000002" y1="318" x2="995.52" y2="318" stroke="#ff7a3c" stroke-width="1.6" opacity="0.9" marker-end="url(#arrow)"/>
+<rect x="455.95899999999995" y="291" width="208.08200000000014" height="21" rx="10" fill="#1a2130" stroke="#2a3548" stroke-width="1"/><text x="560.0" y="302" font-size="12.9" fill="#e4e9f1" text-anchor="middle" dominant-baseline="central">block_tables + slot_mapping</text>
+<line x1="124.48000000000002" y1="318" x2="995.52" y2="318" stroke="#ff7a3c" stroke-width="3.2" opacity="0" stroke-linecap="round"><animate attributeName="opacity" dur="7.00s" begin="1.8s" repeatCount="indefinite" keyTimes="0;0.06;0.18;1" values="0;0.32;0;0"/></line>
+<text x="124.48000000000002" y="340" font-size="11.8" font-family="ui-monospace, 'JetBrains Mono', 'Cascadia Code', Consolas, monospace" fill="#5f6b7d">随 InputMetadata 一起 H2D，不逐 token 传地址</text>
+<line x1="995.52" y1="384" x2="715.84" y2="384" stroke="#3fb950" stroke-width="1.6" opacity="0.9" marker-end="url(#arrow)"/>
+<rect x="784.534" y="357" width="142.29200000000006" height="21" rx="10" fill="#1a2130" stroke="#2a3548" stroke-width="1"/><text x="855.6800000000001" y="368" font-size="12.9" fill="#e4e9f1" text-anchor="middle" dominant-baseline="central">写 K/V 到 token 槽</text>
+<line x1="995.52" y1="384" x2="715.84" y2="384" stroke="#3fb950" stroke-width="3.2" opacity="0" stroke-linecap="round"><animate attributeName="opacity" dur="7.00s" begin="2.7s" repeatCount="indefinite" keyTimes="0;0.06;0.18;1" values="0;0.32;0;0"/></line>
+<text x="715.84" y="406" font-size="11.8" font-family="ui-monospace, 'JetBrains Mono', 'Cascadia Code', Consolas, monospace" fill="#5f6b7d">slot = block_table[p // token_per_block] * token_pe</text>
+<text x="715.84" y="421" font-size="11.8" font-family="ui-monospace, 'JetBrains Mono', 'Cascadia Code', Consolas, monospace" fill="#5f6b7d">r_block + p % token_per_block</text>
+<line x1="124.48000000000002" y1="450" x2="404.16" y2="450" stroke="#97a3b4" stroke-width="1.6" opacity="0.9" marker-end="url(#arrow-dim)"/>
+<rect x="167.245" y="423" width="194.15000000000012" height="21" rx="10" fill="#1a2130" stroke="#2a3548" stroke-width="1"/><text x="264.32000000000005" y="434" font-size="12.9" fill="#e4e9f1" text-anchor="middle" dominant-baseline="central">free_blocks_nolock(table)</text>
+<line x1="124.48000000000002" y1="450" x2="404.16" y2="450" stroke="#97a3b4" stroke-width="3.2" opacity="0" stroke-linecap="round"><animate attributeName="opacity" dur="7.00s" begin="3.6s" repeatCount="indefinite" keyTimes="0;0.06;0.18;1" values="0;0.32;0;0"/></line>
+<text x="124.48000000000002" y="472" font-size="11.8" font-family="ui-monospace, 'JetBrains Mono', 'Cascadia Code', Consolas, monospace" fill="#5f6b7d">结束：free_seq；抢占：先 free 再重算</text>
+<line x1="420.16" y1="516" x2="699.84" y2="516" stroke="#97a3b4" stroke-width="1.6" opacity="0.9" marker-end="url(#arrow-dim)"/>
+<rect x="476.85699999999997" y="489" width="166.2860000000001" height="21" rx="10" fill="#1a2130" stroke="#2a3548" stroke-width="1"/><text x="560.0" y="500" font-size="12.9" fill="#e4e9f1" text-anchor="middle" dominant-baseline="central">ref-- == 0 → freelist</text>
+<line x1="420.16" y1="516" x2="699.84" y2="516" stroke="#97a3b4" stroke-width="3.2" opacity="0" stroke-linecap="round"><animate attributeName="opacity" dur="7.00s" begin="4.5s" repeatCount="indefinite" keyTimes="0;0.06;0.18;1" values="0;0.32;0;0"/></line>
+<text x="420.16" y="538" font-size="11.8" font-family="ui-monospace, 'JetBrains Mono', 'Cascadia Code', Consolas, monospace" fill="#5f6b7d">被 fork 共享的块 ref&gt;1，只减不还</text>
+<circle r="5" fill="#ff7a3c" opacity="0.95"><animateMotion dur="7.00s" begin="0.0s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.18;1" calcMode="linear" path="M124.48000000000002,186 L404.16,186"/></circle>
+<circle r="5" fill="#ff7a3c" opacity="0.95"><animateMotion dur="7.00s" begin="0.9s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.18;1" calcMode="linear" path="M404.16,252 L124.48000000000002,252"/></circle>
+<circle r="5" fill="#ff7a3c" opacity="0.95"><animateMotion dur="7.00s" begin="1.8s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.18;1" calcMode="linear" path="M124.48000000000002,318 L995.52,318"/></circle>
+<circle r="5" fill="#3fb950" opacity="0.95"><animateMotion dur="7.00s" begin="2.7s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.18;1" calcMode="linear" path="M995.52,384 L715.84,384"/></circle>
+<circle r="5" fill="#97a3b4" opacity="0.95"><animateMotion dur="7.00s" begin="3.6s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.18;1" calcMode="linear" path="M124.48000000000002,450 L404.16,450"/></circle>
+<circle r="5" fill="#97a3b4" opacity="0.95"><animateMotion dur="7.00s" begin="4.5s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.18;1" calcMode="linear" path="M420.16,516 L699.84,516"/></circle>
+<text x="40" y="620" font-size="11.8" font-family="ui-monospace, 'JetBrains Mono', 'Cascadia Code', Consolas, monospace" fill="#5f6b7d">每一段箭头就是一次真实的跨组件调用；圆点沿箭头移动 = 数据包。（动画每 7.0s 循环一次）</text>
+</svg>

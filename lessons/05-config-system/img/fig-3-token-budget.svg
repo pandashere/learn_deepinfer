@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="886" viewBox="0 0 1240 886" font-family="-apple-system, 'Segoe UI', system-ui, 'Noto Sans SC', 'Microsoft YaHei', sans-serif">
+<title>max_num_batched_tokens 的旅程：从调用方参数到 C++ 预算</title>
+<rect x="0" y="0" width="1240" height="886" rx="12" fill="#0e1118"/>
+<defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ff7a3c"/></marker>
+<marker id="arrow-dim" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#97a3b4"/></marker>
+<marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#58a6ff"/></marker>
+</defs>
+<text x="28" y="40" font-size="22.4" font-weight="650" fill="#e4e9f1">max_num_batched_tokens 的旅程：从调用方参数到 C++ 预算</text>
+<text x="28" y="64" font-size="14.0" fill="#97a3b4">同一个值被算两遍（ModelConfig 一次、SchedulerConfig 一次），在 SchedulerConfig 里过校验，最后由 cast&lt;int&gt;() 落到 C++</text>
+<line x1="28" y1="78" x2="1212" y2="78" stroke="#2a3548" stroke-width="1"/>
+<line x1="131.60000000000002" y1="148" x2="131.60000000000002" y2="846" stroke="#2a3548" stroke-width="1" stroke-dasharray="3 6"/>
+<line x1="326.96000000000004" y1="148" x2="326.96000000000004" y2="846" stroke="#2a3548" stroke-width="1" stroke-dasharray="3 6"/>
+<line x1="522.3199999999999" y1="148" x2="522.3199999999999" y2="846" stroke="#2a3548" stroke-width="1" stroke-dasharray="3 6"/>
+<line x1="717.68" y1="148" x2="717.68" y2="846" stroke="#2a3548" stroke-width="1" stroke-dasharray="3 6"/>
+<line x1="913.04" y1="148" x2="913.04" y2="846" stroke="#2a3548" stroke-width="1" stroke-dasharray="3 6"/>
+<line x1="1108.4" y1="148" x2="1108.4" y2="846" stroke="#2a3548" stroke-width="1" stroke-dasharray="3 6"/>
+<rect x="40.000000000000014" y="96" width="183.20000000000002" height="44" rx="9" fill="#111722" stroke="#2a3548" stroke-width="1.2"/><text x="131.60000000000002" y="118.0" font-size="15.7" font-family="-apple-system, 'Segoe UI', system-ui, 'Noto Sans SC', 'Microsoft YaHei', sans-serif" font-weight="650" fill="#97a3b4" text-anchor="middle" dominant-baseline="central">offline_inference.py</text>
+<rect x="265.6" y="96" width="122.72000000000001" height="44" rx="9" fill="#0f2233" stroke="#58a6ff" stroke-width="1.2"/><text x="326.96000000000004" y="118.0" font-size="15.7" font-family="-apple-system, 'Segoe UI', system-ui, 'Noto Sans SC', 'Microsoft YaHei', sans-serif" font-weight="650" fill="#9ecbff" text-anchor="middle" dominant-baseline="central">LLM.__init__</text>
+<rect x="466.31999999999994" y="96" width="112" height="44" rx="9" fill="#0f2233" stroke="#58a6ff" stroke-width="1.2"/><text x="522.3199999999999" y="118.0" font-size="15.7" font-family="-apple-system, 'Segoe UI', system-ui, 'Noto Sans SC', 'Microsoft YaHei', sans-serif" font-weight="650" fill="#9ecbff" text-anchor="middle" dominant-baseline="central">EngineArgs</text>
+<rect x="647.2199999999999" y="96" width="140.92000000000002" height="44" rx="9" fill="#12271a" stroke="#3fb950" stroke-width="1.2"/><text x="717.68" y="118.0" font-size="15.7" font-family="-apple-system, 'Segoe UI', system-ui, 'Noto Sans SC', 'Microsoft YaHei', sans-serif" font-weight="650" fill="#8ee6a8" text-anchor="middle" dominant-baseline="central">config 构造函数</text>
+<rect x="857.04" y="96" width="112" height="44" rx="9" fill="#2a1a12" stroke="#ff7a3c" stroke-width="1.2"/><text x="913.04" y="118.0" font-size="15.7" font-family="-apple-system, 'Segoe UI', system-ui, 'Noto Sans SC', 'Microsoft YaHei', sans-serif" font-weight="650" fill="#ffb86b" text-anchor="middle" dominant-baseline="central">LLMEngine</text>
+<rect x="1043.26" y="96" width="130.28000000000003" height="44" rx="9" fill="#141924" stroke="#2a3548" stroke-width="1.2"/><text x="1108.4" y="118.0" font-size="15.7" font-family="-apple-system, 'Segoe UI', system-ui, 'Noto Sans SC', 'Microsoft YaHei', sans-serif" font-weight="650" fill="#e4e9f1" text-anchor="middle" dominant-baseline="central">C++ Scheduler</text>
+<line x1="139.60000000000002" y1="172" x2="318.96000000000004" y2="172" stroke="#ff7a3c" stroke-width="1.6" opacity="0.9" marker-end="url(#arrow)"/>
+<rect x="121.75599999999996" y="145" width="215.04800000000014" height="21" rx="10" fill="#1a2130" stroke="#2a3548" stroke-width="1"/><text x="229.28000000000003" y="156" font-size="12.9" fill="#e4e9f1" text-anchor="middle" dominant-baseline="central">max_num_batched_tokens=32768</text>
+<line x1="139.60000000000002" y1="172" x2="318.96000000000004" y2="172" stroke="#ff7a3c" stroke-width="3.2" opacity="0" stroke-linecap="round"><animate attributeName="opacity" dur="10.60s" begin="0.0s" repeatCount="indefinite" keyTimes="0;0.06;0.18;1" values="0;0.32;0;0"/></line>
+<text x="139.60000000000002" y="194" font-size="11.8" font-family="ui-monospace, 'JetBrains Mono', 'Cascadia Code', Consolas, monospace" fill="#5f6b7d">offline_inference.py:49</text>
+<line x1="334.96000000000004" y1="238" x2="514.3199999999999" y2="238" stroke="#ff7a3c" stroke-width="1.6" opacity="0.9" marker-end="url(#arrow)"/>
+<rect x="344.97999999999996" y="211" width="159.32000000000008" height="21" rx="10" fill="#1a2130" stroke="#2a3548" stroke-width="1"/><text x="424.64" y="222" font-size="12.9" fill="#e4e9f1" text-anchor="middle" dominant-baseline="central">EngineArgs(**kwargs)</text>
+<line x1="334.96000000000004" y1="238" x2="514.3199999999999" y2="238" stroke="#ff7a3c" stroke-width="3.2" opacity="0" stroke-linecap="round"><animate attributeName="opacity" dur="10.60s" begin="0.9s" repeatCount="indefinite" keyTimes="0;0.06;0.18;1" values="0;0.32;0;0"/></line>
+<text x="334.96000000000004" y="260" font-size="11.8" font-family="ui-monospace, 'JetBrains Mono', 'Cascadia Code', Consolas, monospace" fill="#5f6b7d">llm.py:70</text>
+<path d="M522.3199999999999,296 C578.3199999999999,278 578.3199999999999,322 522.3199999999999,310" fill="none" stroke="#ff7a3c" stroke-width="1.6" marker-end="url(#arrow)" opacity="0.9"/>
+<text x="586.3199999999999" y="300" font-size="12.9" fill="#e4e9f1" text-anchor="start">create_engine_configs()</text>
+<text x="530.3199999999999" y="326" font-size="11.8" font-family="ui-monospace, 'JetBrains Mono', 'Cascadia Code', Consolas, monospace" fill="#5f6b7d">arg_utils.py:62</text>
+<line x1="530.3199999999999" y1="370" x2="709.68" y2="370" stroke="#ff7a3c" stroke-width="1.6" opacity="0.9" marker-end="url(#arrow)"/>
+<rect x="542.404" y="343" width="155.19200000000004" height="21" rx="10" fill="#1a2130" stroke="#2a3548" stroke-width="1"/><text x="620.0" y="354" font-size="12.9" fill="#e4e9f1" text-anchor="middle" dominant-baseline="central">ModelConfig 先算一次</text>
+<line x1="530.3199999999999" y1="370" x2="709.68" y2="370" stroke="#ff7a3c" stroke-width="3.2" opacity="0" stroke-linecap="round"><animate attributeName="opacity" dur="10.60s" begin="2.7s" repeatCount="indefinite" keyTimes="0;0.06;0.18;1" values="0;0.32;0;0"/></line>
+<text x="530.3199999999999" y="392" font-size="11.8" font-family="ui-monospace, 'JetBrains Mono', 'Cascadia Code', Consolas, monospace" fill="#5f6b7d">config.py:71</text>
+<path d="M717.68,428 C773.68,410 773.68,454 717.68,442" fill="none" stroke="#ff7a3c" stroke-width="1.6" marker-end="url(#arrow)" opacity="0.9"/>
+<text x="781.68" y="432" font-size="12.9" fill="#e4e9f1" text-anchor="start">SchedulerConfig 再算一次</text>
+<text x="725.68" y="458" font-size="11.8" font-family="ui-monospace, 'JetBrains Mono', 'Cascadia Code', Consolas, monospace" fill="#5f6b7d">config.py:207</text>
+<path d="M717.68,494 C773.68,476 773.68,520 717.68,508" fill="none" stroke="#ff7a3c" stroke-width="1.6" marker-end="url(#arrow)" opacity="0.9"/>
+<text x="781.68" y="498" font-size="12.9" fill="#e4e9f1" text-anchor="start">_verify_args()</text>
+<text x="725.68" y="524" font-size="11.8" font-family="ui-monospace, 'JetBrains Mono', 'Cascadia Code', Consolas, monospace" fill="#5f6b7d">非 chunked 时预算 ≥ max_model_len</text>
+<line x1="530.3199999999999" y1="568" x2="905.04" y2="568" stroke="#58a6ff" stroke-width="1.6" opacity="0.9" marker-end="url(#arrow-blue)"/>
+<rect x="651.9519999999999" y="541" width="131.45600000000005" height="21" rx="10" fill="#1a2130" stroke="#2a3548" stroke-width="1"/><text x="717.68" y="552" font-size="12.9" fill="#e4e9f1" text-anchor="middle" dominant-baseline="central">from_engine_args</text>
+<line x1="530.3199999999999" y1="568" x2="905.04" y2="568" stroke="#58a6ff" stroke-width="3.2" opacity="0" stroke-linecap="round"><animate attributeName="opacity" dur="10.60s" begin="5.4s" repeatCount="indefinite" keyTimes="0;0.06;0.18;1" values="0;0.32;0;0"/></line>
+<text x="530.3199999999999" y="590" font-size="11.8" font-family="ui-monospace, 'JetBrains Mono', 'Cascadia Code', Consolas, monospace" fill="#5f6b7d">llm_engine.py:483</text>
+<line x1="921.04" y1="634" x2="1100.4" y2="634" stroke="#ff7a3c" stroke-width="1.6" opacity="0.9" marker-end="url(#arrow)"/>
+<rect x="882.298" y="607" width="256.84400000000016" height="21" rx="10" fill="#1a2130" stroke="#2a3548" stroke-width="1"/><text x="1010.72" y="618" font-size="12.9" fill="#e4e9f1" text-anchor="middle" dominant-baseline="central">_create_scheduler → Scheduler(...)</text>
+<line x1="921.04" y1="634" x2="1100.4" y2="634" stroke="#ff7a3c" stroke-width="3.2" opacity="0" stroke-linecap="round"><animate attributeName="opacity" dur="10.60s" begin="6.3s" repeatCount="indefinite" keyTimes="0;0.06;0.18;1" values="0;0.32;0;0"/></line>
+<text x="921.04" y="656" font-size="11.8" font-family="ui-monospace, 'JetBrains Mono', 'Cascadia Code', Consolas, monospace" fill="#5f6b7d">llm_engine.py:308</text>
+<path d="M1108.4,692 C1052.4,674 1052.4,718 1108.4,706" fill="none" stroke="#3fb950" stroke-width="1.6" marker-end="url(#arrow)" opacity="0.9"/>
+<text x="1044.4" y="696" font-size="12.9" fill="#e4e9f1" text-anchor="end">读字段并 cast（:96）</text>
+<path d="M1108.4,758 C1052.4,740 1052.4,784 1108.4,772" fill="none" stroke="#3fb950" stroke-width="1.6" marker-end="url(#arrow)" opacity="0.9"/>
+<text x="1044.4" y="762" font-size="12.9" fill="#e4e9f1" text-anchor="end">进入每步预算（:123/:515）</text>
+<circle r="5" fill="#ff7a3c" opacity="0.95"><animateMotion dur="10.60s" begin="0.0s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.18;1" calcMode="linear" path="M139.60000000000002,172 L318.96000000000004,172"/></circle>
+<circle r="5" fill="#ff7a3c" opacity="0.95"><animateMotion dur="10.60s" begin="0.9s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.18;1" calcMode="linear" path="M334.96000000000004,238 L514.3199999999999,238"/></circle>
+<circle r="5" fill="#ff7a3c" opacity="0.95"><animateMotion dur="10.60s" begin="2.7s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.18;1" calcMode="linear" path="M530.3199999999999,370 L709.68,370"/></circle>
+<circle r="5" fill="#58a6ff" opacity="0.95"><animateMotion dur="10.60s" begin="5.4s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.18;1" calcMode="linear" path="M530.3199999999999,568 L905.04,568"/></circle>
+<circle r="5" fill="#ff7a3c" opacity="0.95"><animateMotion dur="10.60s" begin="6.3s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.18;1" calcMode="linear" path="M921.04,634 L1100.4,634"/></circle>
+<text x="40" y="870" font-size="11.8" font-family="ui-monospace, 'JetBrains Mono', 'Cascadia Code', Consolas, monospace" fill="#5f6b7d">每一段箭头就是一次真实的跨组件调用；圆点沿箭头移动 = 数据包。（动画每 10.6s 循环一次）</text>
+</svg>

@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="426" viewBox="0 0 1180 426" font-family="-apple-system, 'Segoe UI', system-ui, 'Noto Sans SC', 'Microsoft YaHei', sans-serif">
+<title>examples/_launch.py：每个节点起自己那几个 DP rank</title>
+<rect x="0" y="0" width="1180" height="426" rx="12" fill="#0e1118"/>
+<defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ff7a3c"/></marker>
+<marker id="arrow-dim" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#97a3b4"/></marker>
+<marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#58a6ff"/></marker>
+</defs>
+<text x="28" y="40" font-size="22.4" font-weight="650" fill="#e4e9f1">examples/_launch.py：每个节点起自己那几个 DP rank</text>
+<text x="28" y="64" font-size="14.0" fill="#97a3b4">dp_size=8、WORLD_SIZE=2 → 每节点 4 个 dp 进程（spawn），主进程用 selectors 守 sentinel</text>
+<line x1="28" y1="78" x2="1152" y2="78" stroke="#2a3548" stroke-width="1"/>
+<rect x="355.6" y="118" width="194.7999999999999" height="50" rx="9" fill="#2a1a12" stroke="#ff7a3c" stroke-width="1.2"/><text x="453.0" y="143.0" font-size="15.7" font-family="ui-monospace, 'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-weight="650" fill="#ffb86b" text-anchor="middle" dominant-baseline="central">launch_dp(dp_size=8)</text>
+<text x="453.0" y="158" font-size="11.8" font-family="ui-monospace, 'JetBrains Mono', 'Cascadia Code', Consolas, monospace" fill="#5f6b7d" text-anchor="middle">RANK=0..1 · WORLD_SIZE=2</text>
+<path d="M453.0,168 C453.0,189.0 235.0,189.0 235.0,210" fill="none" stroke="#3fb950" stroke-width="1.4" opacity="0.9" marker-end="url(#arrow)"/>
+<rect x="161.72000000000003" y="210" width="146.55999999999995" height="50" rx="9" fill="#12271a" stroke="#3fb950" stroke-width="1.2"/><text x="235.0" y="235.0" font-size="15.7" font-family="ui-monospace, 'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-weight="650" fill="#8ee6a8" text-anchor="middle" dominant-baseline="central">RANK=0 · node0</text>
+<text x="235.0" y="250" font-size="11.8" font-family="ui-monospace, 'JetBrains Mono', 'Cascadia Code', Consolas, monospace" fill="#5f6b7d" text-anchor="middle">dp_rank 0–3</text>
+<path d="M235.0,260 C235.0,281.0 82.0,281.0 82.0,302" fill="none" stroke="#2a3548" stroke-width="1.4" opacity="0.9" marker-end="url(#arrow-dim)"/>
+<rect x="40" y="302" width="84" height="50" rx="9" fill="#141924" stroke="#2a3548" stroke-width="1.2"/><text x="82.0" y="327.0" font-size="15.7" font-family="ui-monospace, 'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-weight="650" fill="#e4e9f1" text-anchor="middle" dominant-baseline="central">dp 0</text>
+<text x="82.0" y="342" font-size="11.8" font-family="ui-monospace, 'JetBrains Mono', 'Cascadia Code', Consolas, monospace" fill="#5f6b7d" text-anchor="middle">GPU 0</text>
+<path d="M235.0,260 C235.0,281.0 184.0,281.0 184.0,302" fill="none" stroke="#2a3548" stroke-width="1.4" opacity="0.9" marker-end="url(#arrow-dim)"/>
+<rect x="142" y="302" width="84" height="50" rx="9" fill="#141924" stroke="#2a3548" stroke-width="1.2"/><text x="184.0" y="327.0" font-size="15.7" font-family="ui-monospace, 'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-weight="650" fill="#e4e9f1" text-anchor="middle" dominant-baseline="central">dp 1</text>
+<text x="184.0" y="342" font-size="11.8" font-family="ui-monospace, 'JetBrains Mono', 'Cascadia Code', Consolas, monospace" fill="#5f6b7d" text-anchor="middle">GPU 1</text>
+<path d="M235.0,260 C235.0,281.0 286.0,281.0 286.0,302" fill="none" stroke="#2a3548" stroke-width="1.4" opacity="0.9" marker-end="url(#arrow-dim)"/>
+<rect x="244" y="302" width="84" height="50" rx="9" fill="#141924" stroke="#2a3548" stroke-width="1.2"/><text x="286.0" y="327.0" font-size="15.7" font-family="ui-monospace, 'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-weight="650" fill="#e4e9f1" text-anchor="middle" dominant-baseline="central">dp 2</text>
+<text x="286.0" y="342" font-size="11.8" font-family="ui-monospace, 'JetBrains Mono', 'Cascadia Code', Consolas, monospace" fill="#5f6b7d" text-anchor="middle">GPU 2</text>
+<path d="M235.0,260 C235.0,281.0 388.0,281.0 388.0,302" fill="none" stroke="#2a3548" stroke-width="1.4" opacity="0.9" marker-end="url(#arrow-dim)"/>
+<rect x="346" y="302" width="84" height="50" rx="9" fill="#141924" stroke="#2a3548" stroke-width="1.2"/><text x="388.0" y="327.0" font-size="15.7" font-family="ui-monospace, 'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-weight="650" fill="#e4e9f1" text-anchor="middle" dominant-baseline="central">dp 3</text>
+<text x="388.0" y="342" font-size="11.8" font-family="ui-monospace, 'JetBrains Mono', 'Cascadia Code', Consolas, monospace" fill="#5f6b7d" text-anchor="middle">GPU 3</text>
+<path d="M453.0,168 C453.0,189.0 671.0,189.0 671.0,210" fill="none" stroke="#2a3548" stroke-width="1.4" opacity="0.9" marker-end="url(#arrow-dim)"/>
+<rect x="597.72" y="210" width="146.55999999999995" height="50" rx="9" fill="#0f2233" stroke="#58a6ff" stroke-width="1.2"/><text x="671.0" y="235.0" font-size="15.7" font-family="ui-monospace, 'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-weight="650" fill="#9ecbff" text-anchor="middle" dominant-baseline="central">RANK=1 · node1</text>
+<text x="671.0" y="250" font-size="11.8" font-family="ui-monospace, 'JetBrains Mono', 'Cascadia Code', Consolas, monospace" fill="#5f6b7d" text-anchor="middle">dp_rank 4–7</text>
+<path d="M671.0,260 C671.0,281.0 518.0,281.0 518.0,302" fill="none" stroke="#2a3548" stroke-width="1.4" opacity="0.9" marker-end="url(#arrow-dim)"/>
+<rect x="476" y="302" width="84" height="50" rx="9" fill="#141924" stroke="#2a3548" stroke-width="1.2"/><text x="518.0" y="327.0" font-size="15.7" font-family="ui-monospace, 'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-weight="650" fill="#e4e9f1" text-anchor="middle" dominant-baseline="central">dp 4</text>
+<text x="518.0" y="342" font-size="11.8" font-family="ui-monospace, 'JetBrains Mono', 'Cascadia Code', Consolas, monospace" fill="#5f6b7d" text-anchor="middle">GPU 0</text>
+<path d="M671.0,260 C671.0,281.0 620.0,281.0 620.0,302" fill="none" stroke="#2a3548" stroke-width="1.4" opacity="0.9" marker-end="url(#arrow-dim)"/>
+<rect x="578" y="302" width="84" height="50" rx="9" fill="#141924" stroke="#2a3548" stroke-width="1.2"/><text x="620.0" y="327.0" font-size="15.7" font-family="ui-monospace, 'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-weight="650" fill="#e4e9f1" text-anchor="middle" dominant-baseline="central">dp 5</text>
+<text x="620.0" y="342" font-size="11.8" font-family="ui-monospace, 'JetBrains Mono', 'Cascadia Code', Consolas, monospace" fill="#5f6b7d" text-anchor="middle">GPU 1</text>
+<path d="M671.0,260 C671.0,281.0 722.0,281.0 722.0,302" fill="none" stroke="#2a3548" stroke-width="1.4" opacity="0.9" marker-end="url(#arrow-dim)"/>
+<rect x="680" y="302" width="84" height="50" rx="9" fill="#141924" stroke="#2a3548" stroke-width="1.2"/><text x="722.0" y="327.0" font-size="15.7" font-family="ui-monospace, 'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-weight="650" fill="#e4e9f1" text-anchor="middle" dominant-baseline="central">dp 6</text>
+<text x="722.0" y="342" font-size="11.8" font-family="ui-monospace, 'JetBrains Mono', 'Cascadia Code', Consolas, monospace" fill="#5f6b7d" text-anchor="middle">GPU 2</text>
+<path d="M671.0,260 C671.0,281.0 824.0,281.0 824.0,302" fill="none" stroke="#2a3548" stroke-width="1.4" opacity="0.9" marker-end="url(#arrow-dim)"/>
+<rect x="782" y="302" width="84" height="50" rx="9" fill="#141924" stroke="#2a3548" stroke-width="1.2"/><text x="824.0" y="327.0" font-size="15.7" font-family="ui-monospace, 'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-weight="650" fill="#e4e9f1" text-anchor="middle" dominant-baseline="central">dp 7</text>
+<text x="824.0" y="342" font-size="11.8" font-family="ui-monospace, 'JetBrains Mono', 'Cascadia Code', Consolas, monospace" fill="#5f6b7d" text-anchor="middle">GPU 3</text>
+</svg>

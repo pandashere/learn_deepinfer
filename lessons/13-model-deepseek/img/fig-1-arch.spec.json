@@ -1,0 +1,171 @@
+{
+  "type": "arch",
+  "title": "DeepSeek V4.1 的装配：stage → decoder layer → 特化模块",
+  "subtitle": "HFModelParameters.module.module 是按顺序编号的 Sequential；层内顺序由 decoder_layer 固定",
+  "width": 1180,
+  "rows": [
+    {
+      "label": "stage",
+      "nodes": [
+        {
+          "id": "emb",
+          "label": "emb · [0]",
+          "sub": "VocabParallelEmbedding",
+          "kind": "blue"
+        },
+        {
+          "id": "layers",
+          "label": "layers · [1..L]",
+          "sub": "DeepseekDecoderLayer × L",
+          "kind": "green"
+        },
+        {
+          "id": "head",
+          "label": "head · [L+1]",
+          "sub": "MainPredictHeadHC",
+          "kind": "accent"
+        },
+        {
+          "id": "dflash",
+          "label": "DFlash · [L+2..]",
+          "sub": "NextN · 吃 target 层特征",
+          "kind": "purple"
+        }
+      ]
+    },
+    {
+      "label": "layer",
+      "nodes": [
+        {
+          "id": "attn_norm",
+          "label": "attn_norm",
+          "sub": "mHC post+pre+norm"
+        },
+        {
+          "id": "attn",
+          "label": "V4Attention",
+          "sub": "MLA + SWA + index",
+          "kind": "green"
+        },
+        {
+          "id": "ffn_norm",
+          "label": "ffn_norm",
+          "sub": "mHC post+pre+norm"
+        },
+        {
+          "id": "moe",
+          "label": "DeepseekMoE",
+          "sub": "gate + EP dispatch",
+          "kind": "yellow"
+        }
+      ]
+    },
+    {
+      "label": "modules",
+      "nodes": [
+        {
+          "id": "hc",
+          "label": "hc.py",
+          "sub": "多路残差 mHC"
+        },
+        {
+          "id": "engram",
+          "label": "engram.py",
+          "sub": "n-gram 哈希表"
+        },
+        {
+          "id": "compress",
+          "label": "compress.py",
+          "sub": "C1/C2 KV 压缩"
+        },
+        {
+          "id": "index",
+          "label": "index_attn.py",
+          "sub": "topk 稀疏索引"
+        }
+      ]
+    },
+    {
+      "label": "tail",
+      "nodes": [
+        {
+          "id": "hc_head",
+          "label": "HCHead",
+          "sub": "hc_mult → 1",
+          "kind": "accent"
+        },
+        {
+          "id": "norm",
+          "label": "output_norm",
+          "sub": "RMSNorm"
+        },
+        {
+          "id": "lm",
+          "label": "lm_head",
+          "sub": "sampler 里用",
+          "kind": "blue"
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "from": "emb",
+      "to": "layers"
+    },
+    {
+      "from": "layers",
+      "to": "head"
+    },
+    {
+      "from": "head",
+      "to": "dflash",
+      "color": "purple"
+    },
+    {
+      "from": "attn_norm",
+      "to": "attn"
+    },
+    {
+      "from": "attn",
+      "to": "ffn_norm",
+      "color": "green"
+    },
+    {
+      "from": "ffn_norm",
+      "to": "moe"
+    },
+    {
+      "from": "attn_norm",
+      "to": "hc",
+      "color": "dim",
+      "dashed": true
+    },
+    {
+      "from": "attn_norm",
+      "to": "engram",
+      "color": "dim",
+      "dashed": true
+    },
+    {
+      "from": "attn",
+      "to": "compress",
+      "color": "dim",
+      "dashed": true
+    },
+    {
+      "from": "attn",
+      "to": "index",
+      "color": "dim",
+      "dashed": true
+    },
+    {
+      "from": "hc_head",
+      "to": "norm"
+    },
+    {
+      "from": "norm",
+      "to": "lm"
+    }
+  ]
+}

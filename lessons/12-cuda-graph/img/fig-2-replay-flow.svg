@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="798" viewBox="0 0 1240 798" font-family="-apple-system, 'Segoe UI', system-ui, 'Noto Sans SC', 'Microsoft YaHei', sans-serif">
+<title>从捕获到重放：一次解码步只花 select + replay</title>
+<rect x="0" y="0" width="1240" height="798" rx="12" fill="#0e1118"/>
+<defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ff7a3c"/></marker>
+<marker id="arrow-dim" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#97a3b4"/></marker>
+<marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#58a6ff"/></marker>
+</defs>
+<text x="28" y="40" font-size="22.4" font-weight="650" fill="#e4e9f1">从捕获到重放：一次解码步只花 select + replay</text>
+<text x="28" y="64" font-size="14.0" fill="#97a3b4">捕获只在初始化时发生一次（每个 batch 桶一次），重放发生在每个解码步；图内不能有 host 同步</text>
+<line x1="28" y1="78" x2="1212" y2="78" stroke="#2a3548" stroke-width="1"/>
+<line x1="112.70000000000002" y1="162" x2="112.70000000000002" y2="758" stroke="#2a3548" stroke-width="1" stroke-dasharray="3 6"/>
+<line x1="366.35" y1="162" x2="366.35" y2="758" stroke="#2a3548" stroke-width="1" stroke-dasharray="3 6"/>
+<line x1="620.0" y1="162" x2="620.0" y2="758" stroke="#2a3548" stroke-width="1" stroke-dasharray="3 6"/>
+<line x1="873.65" y1="162" x2="873.65" y2="758" stroke="#2a3548" stroke-width="1" stroke-dasharray="3 6"/>
+<line x1="1127.3" y1="162" x2="1127.3" y2="758" stroke="#2a3548" stroke-width="1" stroke-dasharray="3 6"/>
+<rect x="56.70000000000002" y="96" width="112" height="58" rx="9" fill="#111722" stroke="#2a3548" stroke-width="1.2"/><text x="112.70000000000002" y="125.0" font-size="15.7" font-family="-apple-system, 'Segoe UI', system-ui, 'Noto Sans SC', 'Microsoft YaHei', sans-serif" font-weight="650" fill="#97a3b4" text-anchor="middle" dominant-baseline="central">LLMEngine</text>
+<rect x="310.35" y="96" width="112" height="58" rx="9" fill="#2a1a12" stroke="#ff7a3c" stroke-width="1.2"/><text x="366.35" y="119.0" font-size="15.7" font-family="-apple-system, 'Segoe UI', system-ui, 'Noto Sans SC', 'Microsoft YaHei', sans-serif" font-weight="650" fill="#ffb86b" text-anchor="middle" dominant-baseline="central">Worker</text><text x="366.35" y="136.0" font-size="11.2" font-family="ui-monospace, 'JetBrains Mono', 'Cascadia Code', Consolas, monospace" fill="#5f6b7d" text-anchor="middle" dominant-baseline="central">解码步</text>
+<rect x="562.42" y="96" width="115.16000000000001" height="58" rx="9" fill="#0f2233" stroke="#58a6ff" stroke-width="1.2"/><text x="620.0" y="125.0" font-size="15.7" font-family="-apple-system, 'Segoe UI', system-ui, 'Noto Sans SC', 'Microsoft YaHei', sans-serif" font-weight="650" fill="#9ecbff" text-anchor="middle" dominant-baseline="central">ModelRunner</text>
+<rect x="800.9499999999999" y="96" width="145.40000000000003" height="58" rx="9" fill="#0f2233" stroke="#58a6ff" stroke-width="1.2"/><text x="873.65" y="125.0" font-size="15.7" font-family="-apple-system, 'Segoe UI', system-ui, 'Noto Sans SC', 'Microsoft YaHei', sans-serif" font-weight="650" fill="#9ecbff" text-anchor="middle" dominant-baseline="central">CudaGraphRunner</text>
+<rect x="1062.72" y="96" width="129.16000000000003" height="58" rx="9" fill="#141924" stroke="#2a3548" stroke-width="1.2"/><text x="1127.3" y="119.0" font-size="15.7" font-family="-apple-system, 'Segoe UI', system-ui, 'Noto Sans SC', 'Microsoft YaHei', sans-serif" font-weight="650" fill="#e4e9f1" text-anchor="middle" dominant-baseline="central">torch.cuda 图</text><text x="1127.3" y="136.0" font-size="11.2" font-family="ui-monospace, 'JetBrains Mono', 'Cascadia Code', Consolas, monospace" fill="#5f6b7d" text-anchor="middle" dominant-baseline="central">graph_memory_pool</text>
+<line x1="120.70000000000002" y1="186" x2="358.35" y2="186" stroke="#ff7a3c" stroke-width="1.6" opacity="0.9" marker-end="url(#arrow)"/>
+<rect x="184.24600000000004" y="159" width="110.55800000000002" height="21" rx="10" fill="#1a2130" stroke="#2a3548" stroke-width="1"/><text x="239.52500000000003" y="170" font-size="12.9" fill="#e4e9f1" text-anchor="middle" dominant-baseline="central">warm_up_model</text>
+<line x1="120.70000000000002" y1="186" x2="358.35" y2="186" stroke="#ff7a3c" stroke-width="3.2" opacity="0" stroke-linecap="round"><animate attributeName="opacity" dur="9.70s" begin="0.0s" repeatCount="indefinite" keyTimes="0;0.06;0.18;1" values="0;0.32;0;0"/></line>
+<text x="120.70000000000002" y="208" font-size="11.8" font-family="ui-monospace, 'JetBrains Mono', 'Cascadia Code', Consolas, monospace" fill="#5f6b7d">init_cache 的最后一步，只调一次</text>
+<line x1="374.35" y1="248" x2="612.0" y2="248" stroke="#ff7a3c" stroke-width="1.6" opacity="0.9" marker-end="url(#arrow)"/>
+<rect x="437.896" y="221" width="110.55800000000002" height="21" rx="10" fill="#1a2130" stroke="#2a3548" stroke-width="1"/><text x="493.175" y="232" font-size="12.9" fill="#e4e9f1" text-anchor="middle" dominant-baseline="central">capture_model</text>
+<line x1="374.35" y1="248" x2="612.0" y2="248" stroke="#ff7a3c" stroke-width="3.2" opacity="0" stroke-linecap="round"><animate attributeName="opacity" dur="9.70s" begin="0.9s" repeatCount="indefinite" keyTimes="0;0.06;0.18;1" values="0;0.32;0;0"/></line>
+<text x="374.35" y="270" font-size="11.8" font-family="ui-monospace, 'JetBrains Mono', 'Cascadia Code', Consolas, monospace" fill="#5f6b7d">在三张图里最先捕获</text>
+<line x1="628.0" y1="310" x2="865.65" y2="310" stroke="#ff7a3c" stroke-width="1.6" opacity="0.9" marker-end="url(#arrow)"/>
+<rect x="674.131" y="283" width="145.38800000000006" height="21" rx="10" fill="#1a2130" stroke="#2a3548" stroke-width="1"/><text x="746.825" y="294" font-size="12.9" fill="#e4e9f1" text-anchor="middle" dominant-baseline="central">capture(kv_caches)</text>
+<line x1="628.0" y1="310" x2="865.65" y2="310" stroke="#ff7a3c" stroke-width="3.2" opacity="0" stroke-linecap="round"><animate attributeName="opacity" dur="9.70s" begin="1.8s" repeatCount="indefinite" keyTimes="0;0.06;0.18;1" values="0;0.32;0;0"/></line>
+<text x="628.0" y="332" font-size="11.8" font-family="ui-monospace, 'JetBrains Mono', 'Cascadia Code', Consolas, monospace" fill="#5f6b7d">padding 序列 + 固定 output</text>
+<line x1="881.65" y1="372" x2="1119.3" y2="372" stroke="#ff7a3c" stroke-width="1.6" opacity="0.9" marker-end="url(#arrow)"/>
+<rect x="934.7469999999998" y="345" width="131.45600000000005" height="21" rx="10" fill="#1a2130" stroke="#2a3548" stroke-width="1"/><text x="1000.4749999999999" y="356" font-size="12.9" fill="#e4e9f1" text-anchor="middle" dominant-baseline="central">warmup + capture</text>
+<line x1="881.65" y1="372" x2="1119.3" y2="372" stroke="#ff7a3c" stroke-width="3.2" opacity="0" stroke-linecap="round"><animate attributeName="opacity" dur="9.70s" begin="2.7s" repeatCount="indefinite" keyTimes="0;0.06;0.18;1" values="0;0.32;0;0"/></line>
+<text x="881.65" y="394" font-size="11.8" font-family="ui-monospace, 'JetBrains Mono', 'Cascadia Code', Consolas, monospace" fill="#5f6b7d">batch_sizes 由大到小逐个捕获</text>
+<line x1="1119.3" y1="434" x2="881.65" y2="434" stroke="#ff7a3c" stroke-width="1.6" opacity="0.9" marker-end="url(#arrow)"/>
+<rect x="942.2289999999999" y="407" width="116.49200000000002" height="21" rx="10" fill="#1a2130" stroke="#2a3548" stroke-width="1"/><text x="1000.4749999999999" y="418" font-size="12.9" fill="#e4e9f1" text-anchor="middle" dominant-baseline="central">CUDAGraph + 池</text>
+<line x1="1119.3" y1="434" x2="881.65" y2="434" stroke="#ff7a3c" stroke-width="3.2" opacity="0" stroke-linecap="round"><animate attributeName="opacity" dur="9.70s" begin="3.6s" repeatCount="indefinite" keyTimes="0;0.06;0.18;1" values="0;0.32;0;0"/></line>
+<text x="881.65" y="456" font-size="11.8" font-family="ui-monospace, 'JetBrains Mono', 'Cascadia Code', Consolas, monospace" fill="#5f6b7d">输出写进固定 buffer</text>
+<line x1="120.70000000000002" y1="496" x2="358.35" y2="496" stroke="#97a3b4" stroke-width="1.6" opacity="0.9" marker-end="url(#arrow-dim)"/>
+<rect x="185.79400000000004" y="469" width="107.46200000000002" height="21" rx="10" fill="#1a2130" stroke="#2a3548" stroke-width="1"/><text x="239.52500000000003" y="480" font-size="12.9" fill="#e4e9f1" text-anchor="middle" dominant-baseline="central">下一步 decode</text>
+<line x1="120.70000000000002" y1="496" x2="358.35" y2="496" stroke="#97a3b4" stroke-width="3.2" opacity="0" stroke-linecap="round"><animate attributeName="opacity" dur="9.70s" begin="4.5s" repeatCount="indefinite" keyTimes="0;0.06;0.18;1" values="0;0.32;0;0"/></line>
+<text x="120.70000000000002" y="518" font-size="11.8" font-family="ui-monospace, 'JetBrains Mono', 'Cascadia Code', Consolas, monospace" fill="#5f6b7d">total_q 由调度器给出</text>
+<line x1="374.35" y1="558" x2="865.65" y2="558" stroke="#ff7a3c" stroke-width="1.6" opacity="0.9" marker-end="url(#arrow)"/>
+<rect x="557.755" y="531" width="124.49000000000004" height="21" rx="10" fill="#1a2130" stroke="#2a3548" stroke-width="1"/><text x="620.0" y="542" font-size="12.9" fill="#e4e9f1" text-anchor="middle" dominant-baseline="central">select(total_q)</text>
+<line x1="374.35" y1="558" x2="865.65" y2="558" stroke="#ff7a3c" stroke-width="3.2" opacity="0" stroke-linecap="round"><animate attributeName="opacity" dur="9.70s" begin="5.4s" repeatCount="indefinite" keyTimes="0;0.06;0.18;1" values="0;0.32;0;0"/></line>
+<text x="374.35" y="580" font-size="11.8" font-family="ui-monospace, 'JetBrains Mono', 'Cascadia Code', Consolas, monospace" fill="#5f6b7d">bisect_left 取不小于 total_q 的桶</text>
+<line x1="881.65" y1="620" x2="1119.3" y2="620" stroke="#3fb950" stroke-width="1.6" opacity="0.9" marker-end="url(#arrow)"/>
+<rect x="941.7129999999999" y="593" width="117.52400000000003" height="21" rx="10" fill="#1a2130" stroke="#2a3548" stroke-width="1"/><text x="1000.4749999999999" y="604" font-size="12.9" fill="#e4e9f1" text-anchor="middle" dominant-baseline="central">graph.replay()</text>
+<line x1="881.65" y1="620" x2="1119.3" y2="620" stroke="#3fb950" stroke-width="3.2" opacity="0" stroke-linecap="round"><animate attributeName="opacity" dur="9.70s" begin="6.3s" repeatCount="indefinite" keyTimes="0;0.06;0.18;1" values="0;0.32;0;0"/></line>
+<text x="881.65" y="642" font-size="11.8" font-family="ui-monospace, 'JetBrains Mono', 'Cascadia Code', Consolas, monospace" fill="#5f6b7d">无 host 同步（forbid_cuda_sync）</text>
+<line x1="1119.3" y1="682" x2="374.35" y2="682" stroke="#3fb950" stroke-width="1.6" opacity="0.9" marker-end="url(#arrow)"/>
+<rect x="688.063" y="655" width="117.52400000000003" height="21" rx="10" fill="#1a2130" stroke="#2a3548" stroke-width="1"/><text x="746.825" y="666" font-size="12.9" fill="#e4e9f1" text-anchor="middle" dominant-baseline="central">forward output</text>
+<line x1="1119.3" y1="682" x2="374.35" y2="682" stroke="#3fb950" stroke-width="3.2" opacity="0" stroke-linecap="round"><animate attributeName="opacity" dur="9.70s" begin="7.2s" repeatCount="indefinite" keyTimes="0;0.06;0.18;1" values="0;0.32;0;0"/></line>
+<text x="374.35" y="704" font-size="11.8" font-family="ui-monospace, 'JetBrains Mono', 'Cascadia Code', Consolas, monospace" fill="#5f6b7d">padding 行按 num_reqs 排除</text>
+<circle r="5" fill="#ff7a3c" opacity="0.95"><animateMotion dur="9.70s" begin="0.0s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.18;1" calcMode="linear" path="M120.70000000000002,186 L358.35,186"/></circle>
+<circle r="5" fill="#ff7a3c" opacity="0.95"><animateMotion dur="9.70s" begin="0.9s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.18;1" calcMode="linear" path="M374.35,248 L612.0,248"/></circle>
+<circle r="5" fill="#ff7a3c" opacity="0.95"><animateMotion dur="9.70s" begin="1.8s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.18;1" calcMode="linear" path="M628.0,310 L865.65,310"/></circle>
+<circle r="5" fill="#ff7a3c" opacity="0.95"><animateMotion dur="9.70s" begin="2.7s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.18;1" calcMode="linear" path="M881.65,372 L1119.3,372"/></circle>
+<circle r="5" fill="#ff7a3c" opacity="0.95"><animateMotion dur="9.70s" begin="3.6s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.18;1" calcMode="linear" path="M1119.3,434 L881.65,434"/></circle>
+<circle r="5" fill="#97a3b4" opacity="0.95"><animateMotion dur="9.70s" begin="4.5s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.18;1" calcMode="linear" path="M120.70000000000002,496 L358.35,496"/></circle>
+<circle r="5" fill="#ff7a3c" opacity="0.95"><animateMotion dur="9.70s" begin="5.4s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.18;1" calcMode="linear" path="M374.35,558 L865.65,558"/></circle>
+<circle r="5" fill="#3fb950" opacity="0.95"><animateMotion dur="9.70s" begin="6.3s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.18;1" calcMode="linear" path="M881.65,620 L1119.3,620"/></circle>
+<circle r="5" fill="#3fb950" opacity="0.95"><animateMotion dur="9.70s" begin="7.2s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.18;1" calcMode="linear" path="M1119.3,682 L374.35,682"/></circle>
+<text x="40" y="782" font-size="11.8" font-family="ui-monospace, 'JetBrains Mono', 'Cascadia Code', Consolas, monospace" fill="#5f6b7d">每一段箭头就是一次真实的跨组件调用；圆点沿箭头移动 = 数据包。（动画每 9.7s 循环一次）</text>
+</svg>

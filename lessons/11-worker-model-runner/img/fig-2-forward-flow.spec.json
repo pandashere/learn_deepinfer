@@ -1,0 +1,23 @@
+{
+  "type": "flow",
+  "title": "一次 forward 的数据流：InputMetadata → embedding → layers → sampler",
+  "subtitle": "lm_head 求 logits 是 sampler 内部的第一步，不在模型 forward 里；圆点沿箭头移动 = 数据在组件间传递",
+  "width": 1240,
+  "stepHeight": 72,
+  "actors": [
+    {"id": "worker", "label": "Worker", "sub": "driver", "kind": "accent"},
+    {"id": "cpp", "label": "InputMetadata 准备", "sub": "C++ prepare", "kind": "purple"},
+    {"id": "embed", "label": "embed_tokens", "kind": "blue"},
+    {"id": "layers", "label": "decoder layers", "sub": "60+ 层", "kind": "blue"},
+    {"id": "sampler", "label": "Sampler", "sub": "lm_head → logits → 采样", "kind": "green"},
+    {"id": "engine", "label": "LLMEngine", "kind": "ghost"}
+  ],
+  "steps": [
+    {"from": "worker", "to": "cpp", "label": "seq_metadata_list", "note": "先查 graph / 补 padding 行"},
+    {"from": "cpp", "to": "embed", "label": "input_ids / positions", "note": "pinned CPU 缓冲 → 异步 H2D"},
+    {"from": "embed", "to": "layers", "label": "hidden_states", "note": "[total_q, hidden_size]"},
+    {"from": "layers", "to": "sampler", "label": "hidden_states", "note": "每层读写 KV cache 与 index", "color": "green"},
+    {"from": "sampler", "to": "worker", "label": "SamplerOutput", "note": "token 仍在 GPU；post_process 才读回", "color": "green"},
+    {"from": "worker", "to": "engine", "label": "RequestOutput[]", "note": "ZOS 下这一步是上一轮的输出", "color": "dim", "dashed": true}
+  ]
+}

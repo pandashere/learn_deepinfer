@@ -1,0 +1,108 @@
+{
+  "type": "arch",
+  "title": "采样链路的分工：Python 只持有参数对象，张量与内核都在下层",
+  "subtitle": "SamplingParams → SamplingScalars（C++ 快照）→ 内核输入 → SamplerOutput → RequestOutput",
+  "width": 960,
+  "rows": [
+    {
+      "label": "python",
+      "nodes": [
+        {
+          "id": "params",
+          "label": "SamplingParams",
+          "sub": "sampling_params.py:15",
+          "kind": "blue"
+        },
+        {
+          "id": "sout",
+          "label": "SamplerOutput",
+          "sub": "sequence.py:189"
+        }
+      ]
+    },
+    {
+      "label": "csrc",
+      "nodes": [
+        {
+          "id": "scalars",
+          "label": "SamplingScalars",
+          "sub": "sequence.hpp:93",
+          "kind": "green"
+        },
+        {
+          "id": "prepin",
+          "label": "prepare_sampler_inputs",
+          "sub": "prepare_sample.cpp",
+          "kind": "purple"
+        },
+        {
+          "id": "out",
+          "label": "RequestOutput",
+          "sub": "build_request_outputs",
+          "kind": "green"
+        }
+      ]
+    },
+    {
+      "label": "gpu",
+      "nodes": [
+        {
+          "id": "mask",
+          "label": "apply_token_bitmask",
+          "sub": "SO 掩码",
+          "kind": "yellow"
+        },
+        {
+          "id": "fused",
+          "label": "fused_sample_tl",
+          "sub": "温度 + top-p/top-k",
+          "kind": "yellow"
+        },
+        {
+          "id": "rng",
+          "label": "random_sampling",
+          "sub": "seq_seed 抽样",
+          "kind": "yellow"
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "from": "params",
+      "to": "scalars",
+      "label": "capture()",
+      "color": "green"
+    },
+    {
+      "from": "params",
+      "to": "prepin",
+      "label": "每请求一行",
+      "color": "blue"
+    },
+    {
+      "from": "sout",
+      "to": "out",
+      "label": "build",
+      "color": "accent"
+    },
+    {
+      "from": "prepin",
+      "to": "mask",
+      "label": "行号",
+      "color": "dim"
+    },
+    {
+      "from": "prepin",
+      "to": "fused",
+      "label": "温度/top-p/top-k",
+      "color": "blue"
+    },
+    {
+      "from": "prepin",
+      "to": "rng",
+      "label": "seed/position",
+      "color": "blue"
+    }
+  ]
+}

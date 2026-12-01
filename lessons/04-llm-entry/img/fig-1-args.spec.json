@@ -1,0 +1,39 @@
+{
+  "type": "arch",
+  "title": "EngineArgs 如何裂成四个 config",
+  "subtitle": "LLM(**kwargs) → EngineArgs（默认值 + 环境变量）→ create_engine_configs() → 四个 config → 各自的消费方",
+  "width": 1240,
+  "rows": [
+    {"label": "入口", "nodes": [
+      {"id": "llm", "label": "LLM", "kind": "accent", "sub": "entrypoints/llm.py:23"},
+      {"id": "et", "label": "EngineType", "sub": "NORMAL / PROMPT / COMPLETION"}
+    ]},
+    {"label": "参数", "nodes": [
+      {"id": "ea", "label": "EngineArgs", "kind": "green", "sub": "engine/arg_utils.py:18"}
+    ]},
+    {"label": "四个 config", "nodes": [
+      {"id": "mc", "label": "ModelConfig", "sub": "config.py:19"},
+      {"id": "cc", "label": "CacheConfig", "sub": "config.py:135"},
+      {"id": "pc", "label": "ParallelConfig", "sub": "config.py:160"},
+      {"id": "sc", "label": "SchedulerConfig", "sub": "config.py:195"}
+    ]},
+    {"label": "消费方", "nodes": [
+      {"id": "run", "label": "ModelRunner / 权重", "sub": "model_executor"},
+      {"id": "bm", "label": "BlockManager / KV cache", "sub": "cache_engine.py"},
+      {"id": "pg", "label": "ProcessGroup / rank", "sub": "parallel_utils"},
+      {"id": "csch", "label": "Scheduler（C++）", "kind": "purple", "sub": "scheduler.hpp:81"}
+    ]}
+  ],
+  "links": [
+    {"from": "llm", "to": "ea", "label": "**kwargs"},
+    {"from": "et", "to": "ea", "label": "engine_type"},
+    {"from": "ea", "to": "mc", "label": "create_engine_configs"},
+    {"from": "ea", "to": "cc"},
+    {"from": "ea", "to": "pc"},
+    {"from": "ea", "to": "sc"},
+    {"from": "mc", "to": "run", "label": "vocab / max_model_len"},
+    {"from": "cc", "to": "bm", "label": "block_size / util"},
+    {"from": "pc", "to": "pg", "label": "world_size"},
+    {"from": "sc", "to": "csch", "label": "max_num_seqs"}
+  ]
+}

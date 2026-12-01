@@ -1,0 +1,156 @@
+{
+  "type": "arch",
+  "title": "KV cache 的物理布局：块池 → 层切片 → token 记录",
+  "subtitle": "自上而下：块 id → 块字节区间 → 层切片 → 层视图 → token 记录（头维 = 1）；块池由所有层共用",
+  "width": 1180,
+  "rows": [
+    {
+      "label": "上层",
+      "nodes": [
+        {
+          "id": "sched",
+          "label": "Scheduler (C++)",
+          "kind": "green"
+        },
+        {
+          "id": "bm",
+          "label": "BlockManager",
+          "kind": "green",
+          "sub": "ref_counts_"
+        },
+        {
+          "id": "ce",
+          "label": "CacheEngine",
+          "kind": "accent"
+        },
+        {
+          "id": "gci",
+          "label": "GPUCacheInterface",
+          "sub": "cache_list[layer]"
+        }
+      ]
+    },
+    {
+      "label": "块池",
+      "nodes": [
+        {
+          "id": "pool",
+          "label": "gpu_blocks",
+          "kind": "blue",
+          "sub": "[N, block_bytes] uint8"
+        },
+        {
+          "id": "nblk",
+          "label": "N = num_gpu_blocks",
+          "sub": "profile 后确定"
+        },
+        {
+          "id": "bbytes",
+          "label": "block_bytes",
+          "sub": "block_shape[0]"
+        }
+      ]
+    },
+    {
+      "label": "按层切",
+      "nodes": [
+        {
+          "id": "l0",
+          "label": "layer 0",
+          "sub": "offset 0"
+        },
+        {
+          "id": "l1",
+          "label": "layer 1",
+          "sub": "示例：+18 KiB"
+        },
+        {
+          "id": "ldots",
+          "label": "…",
+          "kind": "ghost"
+        },
+        {
+          "id": "l60",
+          "label": "layer 60",
+          "sub": "末尾 + pad"
+        }
+      ]
+    },
+    {
+      "label": "层视图",
+      "nodes": [
+        {
+          "id": "ca",
+          "label": "ca_cache",
+          "sub": "[N, 64, 1, 288]"
+        },
+        {
+          "id": "ica",
+          "label": "ica_cache（稀疏层）",
+          "sub": "[N, 64, 1, 68]"
+        },
+        {
+          "id": "swa",
+          "label": "swa_cache（state 池）",
+          "sub": "[slots, 528, 1, 528]"
+        }
+      ]
+    },
+    {
+      "label": "记录",
+      "nodes": [
+        {
+          "id": "data",
+          "label": "data 区",
+          "sub": "FP4 256B / FP8 512B"
+        },
+        {
+          "id": "scale",
+          "label": "scale 区",
+          "sub": "32B / 16B"
+        },
+        {
+          "id": "head",
+          "label": "头维 = 1",
+          "kind": "yellow",
+          "sub": "MLA latent，不分头"
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "from": "sched",
+      "to": "bm",
+      "label": "block_table",
+      "color": "green"
+    },
+    {
+      "from": "bm",
+      "to": "pool",
+      "label": "alloc / free",
+      "color": "green"
+    },
+    {
+      "from": "ce",
+      "to": "pool",
+      "label": "carve",
+      "color": "accent"
+    },
+    {
+      "from": "pool",
+      "to": "l0",
+      "label": "块内偏移"
+    },
+    {
+      "from": "l1",
+      "to": "ca",
+      "label": "as_strided"
+    },
+    {
+      "from": "ca",
+      "to": "data",
+      "label": "288B"
+    }
+  ]
+}

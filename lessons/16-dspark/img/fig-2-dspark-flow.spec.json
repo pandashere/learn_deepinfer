@@ -1,0 +1,25 @@
+{
+  "type": "flow",
+  "title": "DSpark 一轮：预算 → 草稿 → 验证 → 提交 / 回滚",
+  "subtitle": "C++ 定预算、GPU 出草稿与接受结果、C++ 提交并回填计数；物理 KV 一律不动",
+  "width": 1360,
+  "actors": [
+    {"id": "sched", "label": "Scheduler", "sub": "C++", "kind": "green"},
+    {"id": "varlen", "label": "MTPVarlen", "sub": "预算", "kind": "green"},
+    {"id": "draft", "label": "DFlash", "sub": "草稿", "kind": "accent"},
+    {"id": "pool", "label": "MTPInfoPool", "sub": "slot × nextn"},
+    {"id": "verify", "label": "TargetSampling", "sub": "验证", "kind": "blue"},
+    {"id": "commit", "label": "process_outputs", "sub": "C++ 提交", "kind": "green"},
+    {"id": "kv", "label": "KvCacheState", "sub": "num_tokens", "kind": "purple"}
+  ],
+  "steps": [
+    {"from": "sched", "to": "varlen", "label": "scheduler_outputs", "note": "decode batch 已组好"},
+    {"from": "varlen", "to": "draft", "label": "seqlens_q[i]", "note": "本轮验几个：1 + 参验位"},
+    {"from": "draft", "to": "pool", "label": "nd 个 token + 置信度", "note": "write_slots 整片 nextn 宽", "color": "accent"},
+    {"from": "pool", "to": "verify", "label": "read_rows", "note": "只读前 seqlens_q[i]−1 行，末行读 slot 0"},
+    {"from": "verify", "to": "commit", "label": "accepted_token_ids", "note": "flat [total_q]，以 −1 结尾", "color": "blue"},
+    {"from": "commit", "to": "kv", "label": "commit_processed_tokens", "note": "只回填计数，不搬 KV", "color": "purple"},
+    {"from": "commit", "to": "pool", "label": "槽位下轮覆盖", "note": "被拒 draft 的物理槽位不清理", "color": "accent", "dashed": true},
+    {"from": "varlen", "to": "draft", "label": "下一轮预算", "note": "按新的 accept_rates 重排", "color": "dim", "dashed": true}
+  ]
+}

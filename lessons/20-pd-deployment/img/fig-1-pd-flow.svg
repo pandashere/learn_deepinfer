@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="768" viewBox="0 0 1440 768" font-family="-apple-system, 'Segoe UI', system-ui, 'Noto Sans SC', 'Microsoft YaHei', sans-serif">
+<title>PD 分工：prompt 引擎保存 KV，completion 引擎加载后接着 decode</title>
+<rect x="0" y="0" width="1440" height="768" rx="12" fill="#0e1118"/>
+<defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ff7a3c"/></marker>
+<marker id="arrow-dim" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#97a3b4"/></marker>
+<marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#58a6ff"/></marker>
+</defs>
+<text x="28" y="40" font-size="22.4" font-weight="650" fill="#e4e9f1">PD 分工：prompt 引擎保存 KV，completion 引擎加载后接着 decode</text>
+<text x="28" y="64" font-size="14.0" fill="#97a3b4">实线箭头是仓库里真实存在的调用；灰底「KV 传输」是本仓库没有实现的那一段</text>
+<line x1="28" y1="78" x2="1412" y2="78" stroke="#2a3548" stroke-width="1"/>
+<line x1="130.48000000000002" y1="162" x2="130.48000000000002" y2="728" stroke="#2a3548" stroke-width="1" stroke-dasharray="3 6"/>
+<line x1="425.24" y1="162" x2="425.24" y2="728" stroke="#2a3548" stroke-width="1" stroke-dasharray="3 6"/>
+<line x1="720.0" y1="162" x2="720.0" y2="728" stroke="#2a3548" stroke-width="1" stroke-dasharray="3 6"/>
+<line x1="1014.76" y1="162" x2="1014.76" y2="728" stroke="#2a3548" stroke-width="1" stroke-dasharray="3 6"/>
+<line x1="1309.52" y1="162" x2="1309.52" y2="728" stroke="#2a3548" stroke-width="1" stroke-dasharray="3 6"/>
+<rect x="74.48000000000002" y="96" width="112" height="58" rx="9" fill="#0f2233" stroke="#58a6ff" stroke-width="1.2"/><text x="130.48000000000002" y="119.0" font-size="15.7" font-family="-apple-system, 'Segoe UI', system-ui, 'Noto Sans SC', 'Microsoft YaHei', sans-serif" font-weight="650" fill="#9ecbff" text-anchor="middle" dominant-baseline="central">Entrypoint</text><text x="130.48000000000002" y="136.0" font-size="11.2" font-family="ui-monospace, 'JetBrains Mono', 'Cascadia Code', Consolas, monospace" fill="#5f6b7d" text-anchor="middle" dominant-baseline="central">准入 + 路由</text>
+<rect x="349.88" y="96" width="150.72000000000003" height="58" rx="9" fill="#12271a" stroke="#3fb950" stroke-width="1.2"/><text x="425.24" y="119.0" font-size="15.7" font-family="-apple-system, 'Segoe UI', system-ui, 'Noto Sans SC', 'Microsoft YaHei', sans-serif" font-weight="650" fill="#8ee6a8" text-anchor="middle" dominant-baseline="central">Prompt 引擎 (PE)</text><text x="425.24" y="136.0" font-size="11.2" font-family="ui-monospace, 'JetBrains Mono', 'Cascadia Code', Consolas, monospace" fill="#5f6b7d" text-anchor="middle" dominant-baseline="central">engine_type=PROMPT</text>
+<rect x="653.3199999999999" y="96" width="133.36" height="58" rx="9" fill="#111722" stroke="#2a3548" stroke-width="1.2"/><text x="720.0" y="119.0" font-size="15.7" font-family="-apple-system, 'Segoe UI', system-ui, 'Noto Sans SC', 'Microsoft YaHei', sans-serif" font-weight="650" fill="#97a3b4" text-anchor="middle" dominant-baseline="central">KV 传输 / 编目</text><text x="720.0" y="136.0" font-size="11.2" font-family="ui-monospace, 'JetBrains Mono', 'Cascadia Code', Consolas, monospace" fill="#5f6b7d" text-anchor="middle" dominant-baseline="central">本仓库未包含</text>
+<rect x="924.28" y="96" width="180.96" height="58" rx="9" fill="#2a1a12" stroke="#ff7a3c" stroke-width="1.2"/><text x="1014.76" y="119.0" font-size="15.7" font-family="-apple-system, 'Segoe UI', system-ui, 'Noto Sans SC', 'Microsoft YaHei', sans-serif" font-weight="650" fill="#ffb86b" text-anchor="middle" dominant-baseline="central">Completion 引擎 (CE)</text><text x="1014.76" y="136.0" font-size="11.2" font-family="ui-monospace, 'JetBrains Mono', 'Cascadia Code', Consolas, monospace" fill="#5f6b7d" text-anchor="middle" dominant-baseline="central">engine_type=COMPLETION</text>
+<rect x="1248.16" y="96" width="122.72000000000001" height="58" rx="9" fill="#141924" stroke="#2a3548" stroke-width="1.2"/><text x="1309.52" y="119.0" font-size="15.7" font-family="-apple-system, 'Segoe UI', system-ui, 'Noto Sans SC', 'Microsoft YaHei', sans-serif" font-weight="650" fill="#e4e9f1" text-anchor="middle" dominant-baseline="central">Client / SSE</text><text x="1309.52" y="136.0" font-size="11.2" font-family="ui-monospace, 'JetBrains Mono', 'Cascadia Code', Consolas, monospace" fill="#5f6b7d" text-anchor="middle" dominant-baseline="central">增量 token</text>
+<line x1="138.48000000000002" y1="186" x2="417.24" y2="186" stroke="#ff7a3c" stroke-width="1.6" opacity="0.9" marker-end="url(#arrow)"/>
+<rect x="229.54700000000003" y="159" width="96.626" height="21" rx="10" fill="#1a2130" stroke="#2a3548" stroke-width="1"/><text x="277.86" y="170" font-size="12.9" fill="#e4e9f1" text-anchor="middle" dominant-baseline="central">add_request</text>
+<line x1="138.48000000000002" y1="186" x2="417.24" y2="186" stroke="#ff7a3c" stroke-width="3.2" opacity="0" stroke-linecap="round"><animate attributeName="opacity" dur="8.80s" begin="0.0s" repeatCount="indefinite" keyTimes="0;0.06;0.18;1" values="0;0.32;0;0"/></line>
+<text x="138.48000000000002" y="208" font-size="11.8" font-family="ui-monospace, 'JetBrains Mono', 'Cascadia Code', Consolas, monospace" fill="#5f6b7d">arrival_time 在 PE 侧落定；TTFT 从这一刻开始算</text>
+<path d="M425.24,244 C481.24,226 481.24,270 425.24,258" fill="none" stroke="#ff7a3c" stroke-width="1.6" marker-end="url(#arrow)" opacity="0.9"/>
+<text x="489.24" y="248" font-size="12.9" fill="#e4e9f1" text-anchor="start">schedule → prefill forward → sample</text>
+<text x="433.24" y="274" font-size="11.8" font-family="ui-monospace, 'JetBrains Mono', 'Cascadia Code', Consolas, monospace" fill="#5f6b7d">PE 只排 prefill：decode 步会被 step() 里的 assert 拦下</text>
+<path d="M425.24,310 C481.24,292 481.24,336 425.24,324" fill="none" stroke="#ff7a3c" stroke-width="1.6" marker-end="url(#arrow)" opacity="0.9"/>
+<text x="489.24" y="314" font-size="12.9" fill="#e4e9f1" text-anchor="start">pre_sampler_sync → pe_prepare_save_kvcache</text>
+<text x="433.24" y="340" font-size="11.8" font-family="ui-monospace, 'JetBrains Mono', 'Cascadia Code', Consolas, monospace" fill="#5f6b7d">sample 内核已下发、GPU 未同步：准备阶段不与采样抢设备</text>
+<line x1="433.24" y1="384" x2="712.0" y2="384" stroke="#ff7a3c" stroke-width="1.6" opacity="0.9" marker-end="url(#arrow)"/>
+<rect x="499.926" y="357" width="145.38800000000006" height="21" rx="10" fill="#1a2130" stroke="#2a3548" stroke-width="1"/><text x="572.62" y="368" font-size="12.9" fill="#e4e9f1" text-anchor="middle" dominant-baseline="central">pe_do_save_kvcache</text>
+<line x1="433.24" y1="384" x2="712.0" y2="384" stroke="#ff7a3c" stroke-width="3.2" opacity="0" stroke-linecap="round"><animate attributeName="opacity" dur="8.80s" begin="2.7s" repeatCount="indefinite" keyTimes="0;0.06;0.18;1" values="0;0.32;0;0"/></line>
+<text x="433.24" y="406" font-size="11.8" font-family="ui-monospace, 'JetBrains Mono', 'Cascadia Code', Consolas, monospace" fill="#5f6b7d">post_process 里调用，此时 sample_end_evt 已同步，KV 与首个 token 都可读</text>
+<line x1="728.0" y1="450" x2="1006.76" y2="450" stroke="#3fb950" stroke-width="1.6" opacity="0.9" marker-end="url(#arrow)"/>
+<rect x="753.9219999999999" y="423" width="226.91600000000014" height="21" rx="10" fill="#1a2130" stroke="#2a3548" stroke-width="1"/><text x="867.38" y="434" font-size="12.9" fill="#e4e9f1" text-anchor="middle" dominant-baseline="central">KV blocks + state + 首个 token</text>
+<line x1="728.0" y1="450" x2="1006.76" y2="450" stroke="#3fb950" stroke-width="3.2" opacity="0" stroke-linecap="round"><animate attributeName="opacity" dur="8.80s" begin="3.6s" repeatCount="indefinite" keyTimes="0;0.06;0.18;1" values="0;0.32;0;0"/></line>
+<text x="728.0" y="472" font-size="11.8" font-family="ui-monospace, 'JetBrains Mono', 'Cascadia Code', Consolas, monospace" fill="#5f6b7d">空实现：仓库里没有搬运、没有目录、没有版本校验</text>
+<path d="M1014.76,508 C1070.76,490 1070.76,534 1014.76,522" fill="none" stroke="#ff7a3c" stroke-width="1.6" marker-end="url(#arrow)" opacity="0.9"/>
+<text x="1078.76" y="512" font-size="12.9" fill="#e4e9f1" text-anchor="start">prompted → running 准入</text>
+<text x="1022.76" y="538" font-size="11.8" font-family="ui-monospace, 'JetBrains Mono', 'Cascadia Code', Consolas, monospace" fill="#5f6b7d">_schedule_decode 的 admit 路径：已 prefill 的 seq 直接进</text>
+<text x="1022.76" y="553" font-size="11.8" font-family="ui-monospace, 'JetBrains Mono', 'Cascadia Code', Consolas, monospace" fill="#5f6b7d"> decode</text>
+<path d="M1014.76,574 C1070.76,556 1070.76,600 1014.76,588" fill="none" stroke="#ff7a3c" stroke-width="1.6" marker-end="url(#arrow)" opacity="0.9"/>
+<text x="1078.76" y="578" font-size="12.9" fill="#e4e9f1" text-anchor="start">copy_decode_states → do_save_kvcache</text>
+<text x="1022.76" y="604" font-size="11.8" font-family="ui-monospace, 'JetBrains Mono', 'Cascadia Code', Consolas, monospace" fill="#5f6b7d">每个 decode step 把 state 拷进 copy_state，供外部持久化（</text>
+<text x="1022.76" y="619" font-size="11.8" font-family="ui-monospace, 'JetBrains Mono', 'Cascadia Code', Consolas, monospace" fill="#5f6b7d">默认 copy_state=None，直接返回）</text>
+<line x1="1022.76" y1="648" x2="1301.52" y2="648" stroke="#58a6ff" stroke-width="1.6" opacity="0.9" stroke-dasharray="6 5" marker-end="url(#arrow-blue)"/>
+<rect x="1093.9609999999998" y="621" width="136.35800000000006" height="21" rx="10" fill="#1a2130" stroke="#2a3548" stroke-width="1"/><text x="1162.1399999999999" y="632" font-size="12.9" fill="#e4e9f1" text-anchor="middle" dominant-baseline="central">stream 增量 token</text>
+<line x1="1022.76" y1="648" x2="1301.52" y2="648" stroke="#58a6ff" stroke-width="3.2" opacity="0" stroke-linecap="round"><animate attributeName="opacity" dur="8.80s" begin="6.3s" repeatCount="indefinite" keyTimes="0;0.06;0.18;1" values="0;0.32;0;0"/></line>
+<text x="1022.76" y="670" font-size="11.8" font-family="ui-monospace, 'JetBrains Mono', 'Cascadia Code', Consolas, monospace" fill="#5f6b7d">首个 token 已封口 TTFT，之后每一步的平均间隔才是 TPOT</text>
+<circle r="5" fill="#ff7a3c" opacity="0.95"><animateMotion dur="8.80s" begin="0.0s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.18;1" calcMode="linear" path="M138.48000000000002,186 L417.24,186"/></circle>
+<circle r="5" fill="#ff7a3c" opacity="0.95"><animateMotion dur="8.80s" begin="2.7s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.18;1" calcMode="linear" path="M433.24,384 L712.0,384"/></circle>
+<circle r="5" fill="#3fb950" opacity="0.95"><animateMotion dur="8.80s" begin="3.6s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.18;1" calcMode="linear" path="M728.0,450 L1006.76,450"/></circle>
+<circle r="5" fill="#58a6ff" opacity="0.95"><animateMotion dur="8.80s" begin="6.3s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.18;1" calcMode="linear" path="M1022.76,648 L1301.52,648"/></circle>
+<text x="40" y="752" font-size="11.8" font-family="ui-monospace, 'JetBrains Mono', 'Cascadia Code', Consolas, monospace" fill="#5f6b7d">每一段箭头就是一次真实的跨组件调用；圆点沿箭头移动 = 数据包。（动画每 8.8s 循环一次）</text>
+</svg>

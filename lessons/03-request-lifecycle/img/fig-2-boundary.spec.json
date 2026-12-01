@@ -1,0 +1,29 @@
+{
+  "type": "arch",
+  "title": "跨语言边界：谁在 Python，谁在 C++",
+  "subtitle": "Python 只做「取请求、发执行、收结果」；组批、块分配、输入摊平、输出构建都在 deepinfer._C.engine 里",
+  "width": 1240,
+  "rows": [
+    {"label": "Python 侧（offline 进程）", "nodes": [
+      {"id": "llm", "label": "LLM", "kind": "accent", "sub": "entrypoints/llm.py"},
+      {"id": "eng", "label": "LLMEngine", "kind": "green", "sub": "engine/llm_engine.py"},
+      {"id": "wrk", "label": "Worker", "sub": "worker/worker.py"},
+      {"id": "run", "label": "ModelRunner", "kind": "blue", "sub": "worker/model_runner.py"}
+    ]},
+    {"label": "C++ 侧", "nodes": [
+      {"id": "sch", "label": "Scheduler", "kind": "purple", "sub": "scheduler.hpp:81"},
+      {"id": "bm", "label": "BlockManager", "sub": "block_manager.hpp"},
+      {"id": "pmt", "label": "process_MTPInfo", "sub": "scheduler.hpp:1293"},
+      {"id": "bro", "label": "build_request_outputs", "sub": "outputs.hpp:94"}
+    ]}
+  ],
+  "links": [
+    {"from": "llm", "to": "eng", "label": "generate"},
+    {"from": "eng", "to": "wrk", "label": "run_workers"},
+    {"from": "wrk", "to": "run"},
+    {"from": "eng", "to": "sch", "label": "schedule()"},
+    {"from": "sch", "to": "bm", "label": "alloc/free"},
+    {"from": "eng", "to": "pmt", "label": "MTPInfo"},
+    {"from": "eng", "to": "bro", "label": "构建输出", "color": "blue"}
+  ]
+}

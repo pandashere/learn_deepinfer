@@ -1,0 +1,220 @@
+{
+  "type": "arch",
+  "title": "compiler / matcher / mask 三层分工",
+  "subtitle": "编译产物只读可共享；matcher 每序列一份；mask 每步重建并直接喂给采样 kernel",
+  "width": 1240,
+  "rows": [
+    {
+      "label": "request",
+      "height": 58,
+      "nodes": [
+        {
+          "id": "sp",
+          "label": "SamplingParams",
+          "kind": "blue",
+          "sub": "so_args"
+        },
+        {
+          "id": "add",
+          "label": "add_request",
+          "kind": "green",
+          "sub": "so_pending"
+        },
+        {
+          "id": "seq",
+          "label": "Sequence",
+          "sub": "so_matcher"
+        },
+        {
+          "id": "stat",
+          "label": "so_status",
+          "kind": "yellow",
+          "sub": "C++ 账本"
+        }
+      ]
+    },
+    {
+      "label": "build once (thread pool)",
+      "height": 58,
+      "nodes": [
+        {
+          "id": "pool",
+          "label": "ThreadPoolExecutor",
+          "sub": "primary CPUs（前 N 个）"
+        },
+        {
+          "id": "comp",
+          "label": "XGrammarCompiler",
+          "kind": "yellow",
+          "sub": "cache limit"
+        },
+        {
+          "id": "cg",
+          "label": "CompiledGrammar",
+          "kind": "purple",
+          "sub": "只读，可共享"
+        },
+        {
+          "id": "mat",
+          "label": "XGrammarMatcher",
+          "kind": "purple",
+          "sub": "state + rollback"
+        }
+      ]
+    },
+    {
+      "label": "every step (CPU)",
+      "height": 58,
+      "nodes": [
+        {
+          "id": "rows",
+          "label": "prepare_so_rows",
+          "kind": "yellow",
+          "sub": "so_status > 0"
+        },
+        {
+          "id": "maskbuf",
+          "label": "SoMaskBuffer",
+          "kind": "accent",
+          "sub": "bitmask + row_mask"
+        },
+        {
+          "id": "fill",
+          "label": "fill_vocab_mask",
+          "sub": "允许位 = 1"
+        },
+        {
+          "id": "trig",
+          "label": "trigger / bound",
+          "kind": "ghost",
+          "sub": "KMP 进度"
+        }
+      ]
+    },
+    {
+      "label": "GPU sampling",
+      "height": 58,
+      "nodes": [
+        {
+          "id": "logits",
+          "label": "get_logits",
+          "sub": "fp32"
+        },
+        {
+          "id": "apply",
+          "label": "apply_token_bitmask",
+          "kind": "accent",
+          "sub": "非法位 → -inf"
+        },
+        {
+          "id": "soft",
+          "label": "top-p/top-k/softmax",
+          "kind": "green",
+          "sub": "合法集合归一化"
+        },
+        {
+          "id": "tok",
+          "label": "token",
+          "sub": "回传 so_status"
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "from": "sp",
+      "to": "add",
+      "label": "so_args",
+      "color": "blue"
+    },
+    {
+      "from": "add",
+      "to": "pool",
+      "label": "submit",
+      "color": "accent"
+    },
+    {
+      "from": "pool",
+      "to": "comp",
+      "label": "dispatch",
+      "color": "yellow"
+    },
+    {
+      "from": "comp",
+      "to": "cg",
+      "label": "编译",
+      "color": "purple"
+    },
+    {
+      "from": "cg",
+      "to": "mat",
+      "label": "from_compiled",
+      "color": "purple"
+    },
+    {
+      "from": "mat",
+      "to": "seq",
+      "label": "pump 后挂载",
+      "color": "green"
+    },
+    {
+      "from": "seq",
+      "to": "stat",
+      "label": "入调度",
+      "color": "dim"
+    },
+    {
+      "from": "stat",
+      "to": "rows",
+      "label": "> 0",
+      "color": "yellow"
+    },
+    {
+      "from": "rows",
+      "to": "maskbuf",
+      "label": "active 行",
+      "color": "accent"
+    },
+    {
+      "from": "mat",
+      "to": "fill",
+      "label": "accept 后",
+      "color": "purple",
+      "dashed": true
+    },
+    {
+      "from": "trig",
+      "to": "fill",
+      "label": "是否约束",
+      "color": "dim"
+    },
+    {
+      "from": "fill",
+      "to": "maskbuf",
+      "label": "写位",
+      "color": "accent"
+    },
+    {
+      "from": "maskbuf",
+      "to": "apply",
+      "label": "pinned 映射",
+      "color": "accent"
+    },
+    {
+      "from": "logits",
+      "to": "apply",
+      "color": "blue"
+    },
+    {
+      "from": "apply",
+      "to": "soft",
+      "label": "-inf",
+      "color": "green"
+    },
+    {
+      "from": "soft",
+      "to": "tok",
+      "color": "green"
+    }
+  ]
+}

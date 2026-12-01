@@ -1,0 +1,71 @@
+{
+  "type": "flow",
+  "title": "一个 step 里 KV cache 的三段生命周期：分配 → 写入 → 回收",
+  "subtitle": "分配与回收发生在 C++ 调度器；写入发生在 GPU kernel；三者靠 block_table 对齐",
+  "width": 1120,
+  "actors": [
+    {
+      "id": "sched",
+      "label": "Scheduler (C++)",
+      "kind": "green"
+    },
+    {
+      "id": "bm",
+      "label": "BlockManager",
+      "kind": "green",
+      "sub": "ref_counts_"
+    },
+    {
+      "id": "pool",
+      "label": "gpu_blocks",
+      "kind": "blue",
+      "sub": "uint8 块池"
+    },
+    {
+      "id": "kernel",
+      "label": "Attention kernel",
+      "kind": "accent"
+    }
+  ],
+  "steps": [
+    {
+      "from": "sched",
+      "to": "bm",
+      "label": "allocate_nolock(n)",
+      "note": "waiting 里的 seq 首次被调度：按 prompt 长度圈块"
+    },
+    {
+      "from": "bm",
+      "to": "sched",
+      "label": "block ids",
+      "note": "写回 seq.cache.block_table，引用计数置 1"
+    },
+    {
+      "from": "sched",
+      "to": "kernel",
+      "label": "block_tables + slot_mapping",
+      "note": "随 InputMetadata 一起 H2D，不逐 token 传地址"
+    },
+    {
+      "from": "kernel",
+      "to": "pool",
+      "label": "写 K/V 到 token 槽",
+      "color": "green",
+      "note": "slot = block_table[p // token_per_block] * token_per_block + p % token_per_block"
+    },
+    {
+      "from": "sched",
+      "to": "bm",
+      "label": "free_blocks_nolock(table)",
+      "color": "dim",
+      "note": "结束：free_seq；抢占：先 free 再重算"
+    },
+    {
+      "from": "bm",
+      "to": "pool",
+      "label": "ref-- == 0 → freelist",
+      "color": "dim",
+      "note": "被 fork 共享的块 ref>1，只减不还"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "type": "arch",
+  "title": "配置系统：四个 config 谁写、谁读",
+  "subtitle": "EngineArgs 是唯一入口；四个 config 在 create_engine_configs 里一次成型，读者在下一层",
+  "width": 1180,
+  "rows": [
+    {"label": "输入", "nodes": [
+      {"id": "llm", "label": "LLM(...) kwargs", "kind": "ghost"},
+      {"id": "args", "label": "EngineArgs", "kind": "blue"},
+      {"id": "env", "label": "os.environ / envs", "kind": "yellow"}
+    ]},
+    {"label": "config", "nodes": [
+      {"id": "model", "label": "ModelConfig", "kind": "accent", "sub": "max_model_len + 两个推导值"},
+      {"id": "cache", "label": "CacheConfig", "sub": "block_size = 128"},
+      {"id": "par", "label": "ParallelConfig", "sub": "dp/cp/ep → world_size"},
+      {"id": "sched", "label": "SchedulerConfig", "kind": "green", "sub": "token 预算 + 四条校验"}
+    ]},
+    {"label": "消费者", "nodes": [
+      {"id": "w", "label": "Worker / ModelRunner"},
+      {"id": "ce", "label": "CacheEngine"},
+      {"id": "cpp", "label": "C++ Scheduler", "kind": "green"}
+    ]}
+  ],
+  "links": [
+    {"from": "llm", "to": "args", "label": "kwargs"},
+    {"from": "env", "to": "args", "label": "setdefault", "dashed": true, "color": "yellow"},
+    {"from": "args", "to": "model", "label": "max_model_len"},
+    {"from": "args", "to": "sched", "label": "token 预算"},
+    {"from": "args", "to": "cache", "color": "dim"},
+    {"from": "args", "to": "par", "color": "dim"},
+    {"from": "sched", "to": "cpp", "label": "cast 后读取"},
+    {"from": "cache", "to": "ce", "color": "dim", "dashed": true},
+    {"from": "par", "to": "w", "color": "dim", "dashed": true},
+    {"from": "model", "to": "cpp", "color": "dim", "dashed": true}
+  ]
+}

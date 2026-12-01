@@ -1,0 +1,45 @@
+{
+  "type": "arch",
+  "title": "Worker / ModelRunner / InputMetadata 的静态关系",
+  "subtitle": "引擎把一批 SequenceMetadata 交给 Worker，Worker 通过 ModelRunner 的三段拿到张量、跑前向、采样",
+  "width": 1200,
+  "rows": [
+    {"label": "engine（driver 线程）", "nodes": [
+      {"id": "sched", "label": "SchedulerOutputs", "sub": "C++ · 组好的批", "kind": "ghost"},
+      {"id": "seqmd", "label": "SequenceMetadata", "sub": "每序列 q/k 与 block_table", "kind": "ghost"},
+      {"id": "callbacks", "label": "EngineCallbacks", "sub": "post_process_fn", "kind": "ghost"}
+    ]},
+    {"label": "worker 进程", "nodes": [
+      {"id": "base", "label": "WorkerBase", "sub": "资源与生命周期"},
+      {"id": "worker", "label": "Worker", "sub": "execute_model_step @90", "kind": "accent"},
+      {"id": "stepstate", "label": "WorkerStepState", "sub": "本步句柄，可延后一步", "kind": "green"}
+    ]},
+    {"label": "model runner", "nodes": [
+      {"id": "mr", "label": "ModelRunner", "sub": "@55", "kind": "blue"},
+      {"id": "prep", "label": "_prepare_input", "sub": "@156", "kind": "blue"},
+      {"id": "main", "label": "execute_main_model", "sub": "@318", "kind": "blue"},
+      {"id": "samp", "label": "execute_sample", "sub": "@347", "kind": "blue"},
+      {"id": "post", "label": "post_process", "sub": "@381", "kind": "blue"}
+    ]},
+    {"label": "输入元数据", "nodes": [
+      {"id": "cpp", "label": "prepare_tensor_input_v4", "sub": "csrc · 逐 token 落缓冲", "kind": "purple"},
+      {"id": "im", "label": "InputMetadata", "sub": "CPU 侧 dataclass"},
+      {"id": "dev", "label": "device tensors", "sub": "H2D 后的同一批字段"},
+      {"id": "graph", "label": "CudaGraphRunner", "sub": "解码改写固定缓冲", "kind": "yellow"}
+    ]}
+  ],
+  "links": [
+    {"from": "seqmd", "to": "worker", "label": "seq_metadata_list"},
+    {"from": "sched", "to": "worker", "label": "批描述", "color": "dim"},
+    {"from": "callbacks", "to": "worker", "label": "注入回调", "color": "dim", "dashed": true},
+    {"from": "worker", "to": "prep", "label": "① prepare"},
+    {"from": "worker", "to": "main", "label": "② forward", "color": "green"},
+    {"from": "worker", "to": "samp", "label": "③ sample", "color": "blue"},
+    {"from": "worker", "to": "stepstate", "label": "本步句柄", "color": "green", "dashed": true},
+    {"from": "prep", "to": "cpp", "label": "out_dict"},
+    {"from": "cpp", "to": "im", "label": "填缓冲", "color": "purple"},
+    {"from": "im", "to": "dev", "label": "async copy", "color": "dim"},
+    {"from": "dev", "to": "graph", "label": "固定地址", "color": "yellow", "dashed": true},
+    {"from": "im", "to": "main", "label": "input_metadata", "color": "dim", "dashed": true}
+  ]
+}

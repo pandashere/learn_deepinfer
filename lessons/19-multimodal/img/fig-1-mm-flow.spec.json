@@ -1,0 +1,27 @@
+{
+  "type": "flow",
+  "title": "多模态请求：占位符 → 模态张量 → ViT → embedding",
+  "subtitle": "引擎进程定 token 数与区间，MM worker 产像素与类型，模型 worker 的 CPU 先拼元数据再进 GPU",
+  "width": 1360,
+  "stepHeight": 62,
+  "actors": [
+    {"id": "client", "label": "Client", "kind": "blue", "sub": "image_sizes / bytes"},
+    {"id": "engine", "label": "LLMEngine", "kind": "green", "sub": "add_request"},
+    {"id": "worker", "label": "MM worker", "kind": "yellow", "sub": "fork 进程"},
+    {"id": "model", "label": "DeepseekVL", "kind": "purple", "sub": "prepare_vl → forward"},
+    {"id": "vit", "label": "ViT", "sub": "32 层 / 16 头"},
+    {"id": "llm", "label": "LLM decoder", "kind": "accent", "sub": "主干 forward"}
+  ],
+  "steps": [
+    {"from": "client", "to": "engine", "label": "prompt + 一图一占位", "note": "image_sizes 决定几何；image_bytes 可缺省"},
+    {"from": "engine", "to": "engine", "label": "overwrite_prompt", "note": "1 个占位 → IMAGE + PAD×N；记 image_spans；不解码图像"},
+    {"from": "engine", "to": "worker", "label": "add(id, mm_data)", "note": "异步入队；输出队列满则 worker 阻塞（背压）"},
+    {"from": "worker", "to": "worker", "label": "multi_modal_mapper", "note": "解码 + contain resize；产 mm_token_type / crop / 裸 RGB"},
+    {"from": "worker", "to": "engine", "label": "fetch → 可调度", "color": "green", "note": "结果经共享池 handle 回传；set_schedulable(id)"},
+    {"from": "engine", "to": "model", "label": "调度结果 + mm_data", "note": "下一次 prefill 准备输入时，模型 worker 先跑 prepare_vl（CPU）"},
+    {"from": "model", "to": "model", "label": "prepare_vl", "note": "按 chunk token 区间切出相交图片；拼 InputMetadataV4VL"},
+    {"from": "model", "to": "vit", "label": "rgb_pad_to_patches", "note": "GPU 上 pad + normalize；cu_seqlens_vit 定图边界"},
+    {"from": "vit", "to": "model", "label": "patch features", "color": "purple", "note": "ViT → downsample → aligner，输出 num_downsampled_patch 行"},
+    {"from": "model", "to": "llm", "label": "replace_input_embeds", "color": "green", "note": "按 mm_token_type 写回；START/END/NEW_LINE 用可学习参数"}
+  ]
+}

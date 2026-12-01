@@ -1,0 +1,115 @@
+{
+  "type": "arch",
+  "title": "调度器的位置：队列、块表、序列都在 C++，Python 只留入口",
+  "subtitle": "csrc/engine/scheduler.hpp 是唯一的决策点；_C.engine 只做一次跨语言转换",
+  "width": 960,
+  "rows": [
+    {
+      "label": "python",
+      "nodes": [
+        {
+          "id": "step",
+          "label": "LLMEngine.step",
+          "sub": "llm_engine.py:889",
+          "kind": "blue"
+        }
+      ]
+    },
+    {
+      "label": "pybind",
+      "nodes": [
+        {
+          "id": "cfg",
+          "label": "SchedulerConfig",
+          "sub": "config.py:195"
+        },
+        {
+          "id": "pyb",
+          "label": "_C.engine",
+          "sub": "pybind_scheduler.cpp",
+          "kind": "purple"
+        }
+      ]
+    },
+    {
+      "label": "csrc/engine",
+      "nodes": [
+        {
+          "id": "seq",
+          "label": "Sequence",
+          "sub": "sequence.hpp:276",
+          "kind": "ghost"
+        },
+        {
+          "id": "sched",
+          "label": "Scheduler",
+          "sub": "scheduler.hpp:81",
+          "kind": "green"
+        }
+      ]
+    },
+    {
+      "label": "队列与资源",
+      "nodes": [
+        {
+          "id": "bm",
+          "label": "block_manager",
+          "sub": "KV 块",
+          "kind": "yellow"
+        },
+        {
+          "id": "q",
+          "label": "waiting / prompted / running",
+          "sub": "scheduler.hpp:1218",
+          "kind": "ghost"
+        },
+        {
+          "id": "worker",
+          "label": "Worker.execute_model_step",
+          "sub": "消费 SchedulerOutputs",
+          "kind": "accent"
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "from": "step",
+      "to": "pyb",
+      "label": "schedule(pool)"
+    },
+    {
+      "from": "cfg",
+      "to": "sched",
+      "label": "构造参数",
+      "dashed": true,
+      "color": "dim"
+    },
+    {
+      "from": "pyb",
+      "to": "sched"
+    },
+    {
+      "from": "sched",
+      "to": "seq",
+      "color": "dim"
+    },
+    {
+      "from": "sched",
+      "to": "bm",
+      "label": "块表",
+      "color": "green"
+    },
+    {
+      "from": "sched",
+      "to": "q",
+      "label": "出队/回队"
+    },
+    {
+      "from": "sched",
+      "to": "worker",
+      "label": "SchedulerOutputs",
+      "color": "accent"
+    }
+  ]
+}

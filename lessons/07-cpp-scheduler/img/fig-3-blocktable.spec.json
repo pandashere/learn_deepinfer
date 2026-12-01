@@ -1,0 +1,33 @@
+{
+  "type": "tree",
+  "title": "一个序列的 block 表：逻辑块号 → 物理 block id（block_size = 64）",
+  "subtitle": "序列只保存 block_table 这张间接表；物理块号由 BlockManager 发放（0 号保留，其余从空闲链表中取）",
+  "width": 960,
+  "rowHeight": 100,
+  "root": {
+    "label": "seq A",
+    "sub": "len=200 · num_tokens=200 · 4 块",
+    "kind": "green",
+    "children": [
+      {
+        "label": "block_table[0]",
+        "sub": "块 17 · tok 0-63",
+        "edge": "hit"
+      },
+      {
+        "label": "block_table[1]",
+        "sub": "块 18 · tok 64-127",
+        "edge": "hit"
+      },
+      {
+        "label": "block_table[2]",
+        "sub": "块 19 · tok 128-191",
+        "edge": "hit"
+      },
+      {
+        "label": "block_table[3]",
+        "sub": "块 20 · 只填到 199"
+      }
+    ]
+  }
+}
